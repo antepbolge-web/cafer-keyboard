@@ -26,6 +26,8 @@ class ShortcutEditActivity : Activity() {
         const val MODE_EDIT = "edit"
         const val MODE_BULK = "bulk"
         private const val REQ_CSV = 41
+        private const val REQ_BACKUP = 42
+        private const val REQ_RESTORE = 43
     }
 
     private lateinit var bulkBox: EditText
@@ -74,21 +76,49 @@ class ShortcutEditActivity : Activity() {
                 .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
             startActivityForResult(i, REQ_CSV)
         })
+        // Yedek: butun kisayollar tek JSON dosyasinda (Drive'a kaydedilir)
+        root.addView(title("Yedek").apply { setPadding(0, dp(28), 0, 0) })
+        root.addView(label("Bütün kısayollar tek dosyada (Drive'a kaydedin)."))
+        val count = ShortcutStore.list(this).size
+        root.addView(button("Yedekle ($count kısayol)") {
+            if (count == 0) { toast("Yedeklenecek kısayol yok."); return@button }
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, ShortcutBackup.fileName())
+            startActivityForResult(i, REQ_BACKUP)
+        })
+        root.addView(button("Yedekten yükle") {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+            startActivityForResult(i, REQ_RESTORE)
+        })
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQ_CSV || resultCode != RESULT_OK) return
+        if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
+        if (requestCode == REQ_BACKUP) {
+            val list = ShortcutStore.list(this)
+            val ok = try {
+                contentResolver.openOutputStream(uri, "wt")?.use { it.write(ShortcutBackup.toJson(list).toByteArray(Charsets.UTF_8)) } != null
+            } catch (e: Exception) { false }
+            toast(if (ok) "${list.size} kısayol yedeklendi." else "Yedek kaydedilemedi.")
+            return
+        }
+        if (requestCode != REQ_CSV && requestCode != REQ_RESTORE) return
         val text = try {
             contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
         } catch (e: Exception) { null }
-        if (text == null) toast("Dosya okunamadı.") else importText(text)
+        if (text == null) { toast("Dosya okunamadı."); return }
+        if (requestCode == REQ_CSV) { importText(text); return }
+        val result = ShortcutBackup.fromJson(text)
+        if (result == null) toast("Bu dosya Keyboard yedeği değil.") else importResult(result)
     }
 
-    private fun importText(text: String) {
-        val result = ShortcutBulkParser.parse(text)
+    private fun importText(text: String) = importResult(ShortcutBulkParser.parse(text))
+
+    private fun importResult(result: BulkResult) {
         if (result.entries.isEmpty()) {
             toast("Okunabilen satır yok." + badInfo(result.badLines))
             return
