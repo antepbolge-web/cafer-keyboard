@@ -301,6 +301,7 @@
     <string name="var_toolbar_direction">Değişken araç çubuğu yönü</string>
     <string name="file_read_error">Dosya okunamıyor</string>
     <string name="theme_name_light" tools:keep="@string/theme_name_light">Açık</string>
+    <string name="theme_name_tahoe" tools:keep="@string/theme_name_tahoe">Tahoe</string>
     <string name="style_name_Rounded" tools:keep="@string/style_name_Rounded">Yuvarlatılmış</string>
     <string name="subtype_probhat_bn_BD">%s (Probhat)</string>
     <string name="left" tools:keep="@string/left">Sol</string>
