@@ -67,6 +67,7 @@ public class KeyboardView extends View {
     private final Colors mColors;
     private float mKeyScaleForText;
     protected float mFontSizeMultiplier;
+    public static final float NUMBER_LAYOUT_TEXT_SCALE = 0.8f; // Keyboard (Cafer)
     protected float mHintFontSizeMultiplier;
 
     // The maximum key label width in the proportion to the key width.
@@ -196,6 +197,8 @@ public class KeyboardView extends View {
                 // In the case of EmojiKeyFit, the size of emojis is taken care of by the size of the keys
                 ? (Settings.getValues().mEmojiKeyFit ? 1 : Settings.getValues().mFontSizeMultiplierEmoji)
                 : Settings.getValues().mFontSizeMultiplier;
+        // Keyboard (Cafer): numara takiminin tuslari iri oldugu icin yazilar tasiyordu; %80'e indir
+        if (mKeyboard.mId.getElement().isNumberLayout()) mFontSizeMultiplier *= NUMBER_LAYOUT_TEXT_SCALE;
         mHintFontSizeMultiplier = Settings.getValues().mHintFontSizeMultiplier;
     }
 

@@ -5,6 +5,8 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.checkAndConvertCode
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.utils.ToolbarKey
+import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.utils.defaultPinnedToolbarPref
 import helium314.keyboard.latin.utils.defaultToolbarPref
@@ -25,6 +27,12 @@ class ShortcutToolbarTest {
         assertEquals(ToolbarKey.SHORTCUTS.name + Separators.KV + "true", entries.first())
         assertEquals(1, entries.count { it.startsWith(ToolbarKey.SHORTCUTS.name + Separators.KV) })
         assertTrue(Defaults.PREF_AUTO_SHOW_TOOLBAR)
+    }
+
+    @Test fun numberLayoutTextIsSmaller() {
+        assertEquals(0.8f, KeyboardView.NUMBER_LAYOUT_TEXT_SCALE)
+        assertTrue(KeyboardElement.NUMPAD.isNumberLayout && KeyboardElement.PHONE.isNumberLayout)
+        assertTrue(!KeyboardElement.ALPHABET.isNumberLayout)
     }
 
     @Test fun shortcutsCodeIsValid() {
