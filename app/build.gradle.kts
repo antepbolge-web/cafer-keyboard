@@ -106,6 +106,9 @@ android {
         }
     }
 
+    // AGP 9 birim testlerini yalniz "tested build type" icin acar; CI runTests turunu kullanir
+    testBuildType = "runTests"
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
