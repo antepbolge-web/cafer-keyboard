@@ -719,6 +719,48 @@ class InputLogicTest {
         assertEquals(5, cursor)
     }
 
+    // ------- Keyboard (Cafer): kisayol acilmasi ---------
+
+    private fun withShortcuts(table: Map<String, String>, block: () -> Unit) {
+        helium314.keyboard.cafer.ShortcutExpander.testShortcuts = table
+        try { block() } finally { helium314.keyboard.cafer.ShortcutExpander.testShortcuts = null }
+    }
+
+    private fun rawInput(text: String) = text.forEach {
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource(it.code))
+        handleMessages()
+    }
+
+    @Test fun shortcutSpaceExpands() = withShortcuts(mapOf("slm" to "Selamünaleyküm")) {
+        rawInput("slm ")
+        assertEquals("Selamünaleyküm ", text)
+    }
+
+    @Test fun shortcutPunctuationExpands() = withShortcuts(mapOf("slm" to "Selamünaleyküm")) {
+        rawInput("slm.")
+        assertEquals("Selamünaleyküm.", text)
+    }
+
+    @Test fun shortcutNotInsideWord() = withShortcuts(mapOf("slm" to "Selamünaleyküm")) {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        rawInput("slmx ")
+        assertEquals("slmx ", text)
+    }
+
+    @Test fun shortcutBackspaceReverts() = withShortcuts(mapOf("slm" to "Selamünaleyküm")) {
+        rawInput("slm ")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("slm", text)
+    }
+
+    @Test fun shortcutLongTargetExpandsFully() {
+        val long = "Allahümme salli ala seyyidina Muhammed ".repeat(5) + "\nve ala alihi ve sahbihi ve sellim."
+        withShortcuts(mapOf("dua" to long)) {
+            rawInput("dua ")
+            assertEquals("$long ", text)
+        }
+    }
+
     // ------- helper functions ---------
 
     // should be called before every test, so the same state is guaranteed

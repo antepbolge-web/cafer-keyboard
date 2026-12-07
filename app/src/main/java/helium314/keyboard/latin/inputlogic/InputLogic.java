@@ -1169,7 +1169,17 @@ public final class InputLogic {
                     mConnection.getExpectedSelectionEnd(), true /* clearSuggestionStrip */);
         }
         // isComposingWord() may have changed since we stored wasComposing
-        if (mWordComposer.isComposingWord()) {
+        // Keyboard (Cafer): kisayol yazildiysa uzun metni koy; geri tusu revertCommit ile geri alir
+        final String shortcutExpansion = mWordComposer.isComposingWord() && !isInlineEmojiSearchAction()
+                ? helium314.keyboard.cafer.ShortcutExpander.expansionFor(mLatinIME,
+                        mWordComposer.getTypedWord(), getDictionaryFacilitatorLocale())
+                : null;
+        if (shortcutExpansion != null) {
+            final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
+                    : StringUtils.newSingleCodePointString(codePoint);
+            commitChosenWord(settingsValues, shortcutExpansion, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
+            inputTransaction.setDidAutoCorrect();
+        } else if (mWordComposer.isComposingWord()) {
             if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
