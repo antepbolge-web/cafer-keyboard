@@ -2072,7 +2072,8 @@ public final class InputLogic {
 
         final EditorInfo ei = getCurrentInputEditorInfo();
         if (ei == null) return Constants.TextUtils.CAP_MODE_OFF;
-        final int inputType = ei.inputType;
+        // Keyboard (Cafer): uygulama istemese de cumle basi buyuk harf
+        final int inputType = helium314.keyboard.cafer.AutoCapsEverywhere.apply(ei.inputType);
         // Warning: this depends on mSpaceState, which may not be the most current value. If
         // mSpaceState gets updated later, whoever called this may need to be told about it.
         return mConnection.getCursorCapsMode(inputType, settingsValues.mSpacingAndPunctuations,
