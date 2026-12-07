@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package helium314.keyboard.cafer
+
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.checkAndConvertCode
+import helium314.keyboard.latin.common.Constants.Separators
+import helium314.keyboard.latin.utils.ToolbarKey
+import helium314.keyboard.latin.utils.defaultPinnedToolbarPref
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class ShortcutToolbarTest {
+    @Test fun shortcutsPinnedFirstByDefault() {
+        val entries = defaultPinnedToolbarPref.split(Separators.ENTRY)
+        assertEquals(ToolbarKey.SHORTCUTS.name + Separators.KV + "true", entries.first())
+        assertEquals(1, entries.count { it.endsWith(Separators.KV + "true") })
+        assertEquals(1, entries.count { it.startsWith(ToolbarKey.SHORTCUTS.name + Separators.KV) })
+    }
+
+    @Test fun shortcutsCodeIsValid() {
+        assertEquals(KeyCode.SHORTCUTS, KeyCode.SHORTCUTS.checkAndConvertCode())
+    }
+}
