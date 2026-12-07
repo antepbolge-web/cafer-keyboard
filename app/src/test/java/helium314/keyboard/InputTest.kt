@@ -4,7 +4,10 @@ import android.view.MotionEvent
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import androidx.core.content.edit
 import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -27,6 +30,8 @@ class InputTest {
     init {
         ShadowLog.setupLogging()
         ShadowLog.stream = System.out
+        // Keyboard (Cafer): otomatik buyuk harf artik her kutuda; bu testler shift tusunu denedigi icin kapat
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CAP, false) }
         // create keyboardView
         keyboardSwitcher.onCreateInputView(latinIME, true)
         // create and set keyboard
