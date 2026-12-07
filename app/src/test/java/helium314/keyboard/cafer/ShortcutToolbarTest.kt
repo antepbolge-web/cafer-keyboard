@@ -5,9 +5,12 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.checkAndConvertCode
 import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.utils.ToolbarKey
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.utils.defaultPinnedToolbarPref
+import helium314.keyboard.latin.utils.defaultToolbarPref
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ShortcutToolbarTest {
     @Test fun shortcutsPinnedFirstByDefault() {
@@ -15,6 +18,13 @@ class ShortcutToolbarTest {
         assertEquals(ToolbarKey.SHORTCUTS.name + Separators.KV + "true", entries.first())
         assertEquals(1, entries.count { it.endsWith(Separators.KV + "true") })
         assertEquals(1, entries.count { it.startsWith(ToolbarKey.SHORTCUTS.name + Separators.KV) })
+    }
+
+    @Test fun shortcutsFirstInToolbarAndToolbarAutoShown() {
+        val entries = defaultToolbarPref.split(Separators.ENTRY)
+        assertEquals(ToolbarKey.SHORTCUTS.name + Separators.KV + "true", entries.first())
+        assertEquals(1, entries.count { it.startsWith(ToolbarKey.SHORTCUTS.name + Separators.KV) })
+        assertTrue(Defaults.PREF_AUTO_SHOW_TOOLBAR)
     }
 
     @Test fun shortcutsCodeIsValid() {
