@@ -1,3 +1,15 @@
+# Keyboard (tr.cafer.keyboard)
+
+Cafer Bey'in kişisel Android klavyesi. [HeliBoard](https://github.com/Helium314/HeliBoard) v4.2 üzerine kuruludur (GPL-3.0); HeliBoard'un sözlük, öneri ve kaydırarak yazma özellikleri aynen korunur.
+
+Eklenenler: Tahoe (cam) görünümü, iri harf, ⚡ kısayol paneli, toplu kısayol ekleme, boşlukla kısayol açılması.
+
+Derleme: GitHub Actions (`.github/workflows/release.yml`). Tasarım ve plan: `docs/cafer/`.
+
+---
+
+*Aşağısı HeliBoard'un özgün açıklamasıdır.*
+
 # HeliBoard
 HeliBoard is a privacy-conscious and customizable open-source keyboard, based on AOSP / OpenBoard.
 Does not use internet permission, and thus is 100% offline.

@@ -10,11 +10,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
+        applicationId = "tr.cafer.keyboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4201
-        versionName = "4.2"
+        versionCode = 1
+        versionName = "1.0.0"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -22,8 +22,22 @@ android {
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
 
+    // Keyboard: imza anahtari yalniz GitHub gizli degiskeninden gelir (.github/workflows/release.yml)
+    signingConfigs {
+        create("cafer") {
+            System.getenv("KEYBOARD_KS_FILE")?.let {
+                storeFile = file(it)
+                storeType = "pkcs12"
+                storePassword = System.getenv("KEYBOARD_KS_SIFRE")
+                keyAlias = "keyboard"
+                keyPassword = System.getenv("KEYBOARD_KS_SIFRE")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (System.getenv("KEYBOARD_KS_FILE") != null) signingConfig = signingConfigs.getByName("cafer")
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false
