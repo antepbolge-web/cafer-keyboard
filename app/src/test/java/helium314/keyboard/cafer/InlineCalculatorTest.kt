@@ -20,13 +20,20 @@ class InlineCalculatorTest {
 
     @Test fun turkishDecimals() {
         assertEquals("25", r("12,5*2="))
-        assertEquals("2501", r("1.250,5*2="))
+        assertEquals("2.501", r("1.250,5*2="))
+        assertEquals("1.250,5", r("2.501/2="))
+        assertEquals("1.000.000", r("1000*1000="))
+        assertEquals("-1.500", r("500-2000="))
+        assertEquals("999", r("1000-1="))
         assertEquals("3", r("1.5*2="))
+        assertEquals("2.500", r("1.250*2="))       // 3'lu grup: binlik
+        assertEquals("6,28318", r("3.14159*2="))  // 5 hane: ondalik
+        assertEquals("3.750", r("1.250+2.500="))
         assertEquals("3,3333333333", r("10/3="))
     }
 
     @Test fun insideSentence() {
-        assertEquals("1500", r("Yurt aidati toplam 250*6="))
+        assertEquals("1.500", r("Yurt aidati toplam 250*6="))
         assertEquals("8", r("Toplam: 5 + 3 ="))
     }
 
