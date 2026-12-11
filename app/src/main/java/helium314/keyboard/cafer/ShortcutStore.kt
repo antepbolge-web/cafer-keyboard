@@ -88,7 +88,15 @@ object ShortcutExpander {
         val table = testShortcuts
         return expansionFor(typed, locale ?: Locale.getDefault()) { key ->
             if (table != null) table[key] else ShortcutStore.lookup(ctx, key)
-        }
+        }?.let { fillVariables(it, java.util.Date()) }
+    }
+
+    /** Metindeki %tarih% (11.12.2026) ve %saat% (20:15) yerine o anki tarih ve saat yazilir. */
+    fun fillVariables(text: String, now: java.util.Date): String {
+        if ('%' !in text) return text
+        return text
+            .replace("%tarih%", java.text.SimpleDateFormat("dd.MM.yyyy", Locale.ROOT).format(now))
+            .replace("%saat%", java.text.SimpleDateFormat("HH:mm", Locale.ROOT).format(now))
     }
 
     /** Once birebir; olmazsa kucuk harfle arar ve yazilanin ilk harfi buyukse sonucun ilk harfini buyutur. */
