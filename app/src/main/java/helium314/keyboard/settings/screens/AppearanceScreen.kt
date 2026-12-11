@@ -105,13 +105,8 @@ fun AppearanceScreen(
 
 fun createAppearanceSettings(context: Context) = listOf(
     // Keyboard (Cafer): alti hazir tasarim (Aile/Tahoe, iOS, macOS acik/koyu, Material, Windows 11)
-    Setting(context, helium314.keyboard.cafer.CaferDesigns.PREF_KEY, R.string.cafer_design, R.string.cafer_design_summary) { setting ->
-        val prefs = LocalContext.current.prefs()
-        ListPreference(
-            setting,
-            helium314.keyboard.cafer.CaferDesigns.ALL.map { it.name to it.id },
-            helium314.keyboard.cafer.CaferDesigns.DEFAULT
-        ) { helium314.keyboard.cafer.CaferDesigns.apply(prefs, it) }
+    Setting(context, helium314.keyboard.cafer.CaferDesigns.PREF_KEY, R.string.cafer_design, R.string.cafer_design_summary) {
+        helium314.keyboard.cafer.CaferDesignPreference(it)
     },
     Setting(context, Settings.PREF_THEME_STYLE, R.string.theme_style) { setting ->
         val ctx = LocalContext.current
