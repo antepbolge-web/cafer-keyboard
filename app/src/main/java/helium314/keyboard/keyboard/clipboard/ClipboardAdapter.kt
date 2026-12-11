@@ -41,9 +41,24 @@ class ClipboardAdapter(
         holder.setContent(getItem(position))
     }
 
-    private fun getItem(position: Int) = clipboardHistoryManager?.getHistoryEntry(position)
+    // Keyboard (Cafer): pano suzgeci; doluysa yalnizca bu siradaki ogeler gosterilir
+    private var visible: List<Int>? = null
+    var filter = helium314.keyboard.cafer.ClipFilter.ALL
+        set(value) { field = value; refilter() }
 
-    override fun getItemCount() = clipboardHistoryManager?.getHistorySize() ?: 0
+    fun refilter() {
+        val m = clipboardHistoryManager
+        visible = if (filter == helium314.keyboard.cafer.ClipFilter.ALL || m == null) null
+            else (0 until m.getHistorySize()).filter { i ->
+                m.getHistoryEntry(i)?.let { filter.matches(it.text, it.isPinned) } == true
+            }
+    }
+
+    val isFiltered get() = visible != null
+
+    private fun getItem(position: Int) = clipboardHistoryManager?.getHistoryEntry(visible?.getOrNull(position) ?: position)
+
+    override fun getItemCount() = visible?.size ?: clipboardHistoryManager?.getHistorySize() ?: 0
 
     inner class ViewHolder(
             view: View

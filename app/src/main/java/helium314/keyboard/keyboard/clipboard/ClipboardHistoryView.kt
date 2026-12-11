@@ -108,6 +108,12 @@ class ClipboardHistoryView @JvmOverloads constructor(
             colors.setColor(it, ColorType.TOOL_BAR_KEY)
             colors.setBackground(it, ColorType.STRIP_BACKGROUND)
         }
+        // Keyboard (Cafer): pano suzgec dugmeleri (Tumu, 📌, IBAN, Telefon, Baglanti)
+        helium314.keyboard.cafer.ClipFilterChips.addTo(clipboardStrip, colors) { f ->
+            clipboardAdapter.filter = f
+            clipboardAdapter.notifyDataSetChanged()
+            clipboardRecyclerView.scrollToPosition(0)
+        }
     }
 
     private fun setupClipKey(params: KeyDrawParams) {
@@ -152,6 +158,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
         historyManager.prepareClipboardHistory()
         historyManager.setHistoryChangeListener(this)
         clipboardAdapter.clipboardHistoryManager = historyManager
+        clipboardAdapter.filter = helium314.keyboard.cafer.ClipFilter.ALL // Keyboard (Cafer): her acilista Tumu
+        helium314.keyboard.cafer.ClipFilterChips.select(helium314.keyboard.cafer.ClipFilter.ALL, Settings.getValues().mColors)
 
         val params = KeyDrawParams()
         params.updateParams(clipboardLayoutParams.bottomRowKeyboardHeight, keyVisualAttr)
@@ -227,16 +235,28 @@ class ClipboardHistoryView @JvmOverloads constructor(
             keyboardActionListener.onCodeInput(KeyCode.ALPHA, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
     }
 
+    // Keyboard (Cafer): suzgec aciksa siralar degisir; listeyi bastan kur
+    @SuppressLint("NotifyDataSetChanged")
+    private fun refilteredIfNeeded(): Boolean {
+        if (!clipboardAdapter.isFiltered) return false
+        clipboardAdapter.refilter()
+        clipboardAdapter.notifyDataSetChanged()
+        return true
+    }
+
     override fun onClipInserted(position: Int) {
+        if (refilteredIfNeeded()) return
         clipboardAdapter.notifyItemInserted(position)
         clipboardRecyclerView.smoothScrollToPosition(position)
     }
 
     override fun onClipsRemoved(position: Int, count: Int) {
+        if (refilteredIfNeeded()) return
         clipboardAdapter.notifyItemRangeRemoved(position, count)
     }
 
     override fun onClipMoved(oldPosition: Int, newPosition: Int) {
+        if (refilteredIfNeeded()) return
         clipboardAdapter.notifyItemMoved(oldPosition, newPosition)
         clipboardAdapter.notifyItemChanged(newPosition)
         if (newPosition < oldPosition) clipboardRecyclerView.smoothScrollToPosition(newPosition)
