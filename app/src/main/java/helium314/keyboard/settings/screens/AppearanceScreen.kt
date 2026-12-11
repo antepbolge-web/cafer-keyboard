@@ -58,6 +58,7 @@ fun AppearanceScreen(
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     val items = listOf(
         R.string.settings_screen_theme,
+        helium314.keyboard.cafer.CaferDesigns.PREF_KEY, // Keyboard (Cafer): Tasarim
         Settings.PREF_THEME_STYLE,
         Settings.PREF_ICON_STYLE,
         Settings.PREF_ACCENT_SHIFTED_ICON,
@@ -103,6 +104,15 @@ fun AppearanceScreen(
 }
 
 fun createAppearanceSettings(context: Context) = listOf(
+    // Keyboard (Cafer): alti hazir tasarim (Aile/Tahoe, iOS, macOS acik/koyu, Material, Windows 11)
+    Setting(context, helium314.keyboard.cafer.CaferDesigns.PREF_KEY, R.string.cafer_design, R.string.cafer_design_summary) { setting ->
+        val prefs = LocalContext.current.prefs()
+        ListPreference(
+            setting,
+            helium314.keyboard.cafer.CaferDesigns.ALL.map { it.name to it.id },
+            helium314.keyboard.cafer.CaferDesigns.DEFAULT
+        ) { helium314.keyboard.cafer.CaferDesigns.apply(prefs, it) }
+    },
     Setting(context, Settings.PREF_THEME_STYLE, R.string.theme_style) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()

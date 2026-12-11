@@ -67,7 +67,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_VIOLETTE = "violette"
         const val THEME_TAHOE = "tahoe" // Keyboard (Cafer)
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
-            if (!isNight) THEME_TAHOE else null,
+            *helium314.keyboard.cafer.CaferDesigns.IDS.toTypedArray(), // Keyboard (Cafer): Tasarim listesi
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
             if (prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE) == STYLE_HOLO) THEME_HOLO_WHITE else null,
@@ -154,18 +154,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicColors(context, themeStyle, hasBorders, backgroundImage)
                     else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight)
                 }
-                THEME_TAHOE -> DefaultColors(
-                    themeStyle,
-                    hasBorders,
-                    helium314.keyboard.cafer.TahoeColors.ACCENT,
-                    helium314.keyboard.cafer.TahoeColors.BACKGROUND,
-                    helium314.keyboard.cafer.TahoeColors.KEY,
-                    helium314.keyboard.cafer.TahoeColors.FUNCTIONAL_KEY,
-                    helium314.keyboard.cafer.TahoeColors.SPACE_BAR,
-                    helium314.keyboard.cafer.TahoeColors.KEY_TEXT,
-                    helium314.keyboard.cafer.TahoeColors.KEY_HINT_TEXT,
-                    keyboardBackground = backgroundImage
-                )
+                in helium314.keyboard.cafer.CaferDesigns.IDS -> // Keyboard (Cafer): Tahoe, iOS, macOS, Material, Windows 11
+                    helium314.keyboard.cafer.CaferDesigns.colors(themeName, themeStyle, hasBorders, backgroundImage)
                 THEME_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,

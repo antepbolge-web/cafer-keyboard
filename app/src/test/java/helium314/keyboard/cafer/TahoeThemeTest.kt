@@ -25,6 +25,21 @@ class TahoeThemeTest {
         assertTrue(contrast(TahoeColors.KEY_HINT_TEXT, TahoeColors.KEY) >= 4.5)
     }
 
+    // Tasarim listesi: 6 tasarim, kimlikler tekil, hepsi renk listesinde, hepsi okunakli
+    @Test fun designsListed() {
+        assertEquals(6, CaferDesigns.IDS.toSet().size)
+        assertEquals(KeyboardTheme.THEME_TAHOE, CaferDesigns.DEFAULT)
+        assertEquals("Windows 11", CaferDesigns.find("cafer_win11")?.name)
+        assertEquals(false, Defaults.PREF_THEME_DAY_NIGHT)
+    }
+
+    @Test fun designsContrast() = CaferDesigns.ALL.forEach { d ->
+        assertTrue(contrast(d.keyText, d.key) >= 4.5, d.id + " tus")
+        assertTrue(contrast(d.keyText, d.functionalKey) >= 4.5, d.id + " islev tusu")
+        assertTrue(contrast(d.keyText, d.background) >= 4.5, d.id + " zemin")
+        assertTrue(contrast(d.hintText, d.key) >= 4.5, d.id + " ipucu")
+    }
+
     private fun contrast(a: Int, b: Int): Double {
         val la = luminance(a); val lb = luminance(b)
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
