@@ -1275,6 +1275,20 @@ public final class InputLogic {
             } else {
                 // Set punctuation right away. onUpdateSelection will fire but tests whether it is
                 // already displayed or not, so it's okay.
+                // Keyboard (Cafer): "25*4=" yazildiysa sonuc oneri seridinde; dokununca yazilir
+                final String calc = codePoint == '='
+                        ? helium314.keyboard.cafer.InlineCalculator.INSTANCE.resultFor(
+                                String.valueOf(mConnection.getTextBeforeCursor(64, 0)))
+                        : null;
+                if (calc != null) {
+                    final ArrayList<SuggestedWordInfo> list = new ArrayList<>();
+                    list.add(new SuggestedWordInfo(calc, "", SuggestedWordInfo.MAX_SCORE,
+                            SuggestedWordInfo.KIND_HARDCODED, Dictionary.DICTIONARY_HARDCODED,
+                            SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE));
+                    mSuggestionStripViewAccessor.setSuggestions(new SuggestedWords(list, null, null,
+                            false, false, false, SuggestedWords.INPUT_STYLE_NONE,
+                            SuggestedWords.NOT_A_SEQUENCE_NUMBER));
+                } else
                 mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             }
         }
