@@ -580,6 +580,23 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         return dictionariesToCheck.any { dictionaryGroup.getDict(it)?.isValidWord(word) == true }
     }
 
+    // Keyboard (Cafer): TurkishCorrector icin; "gaziantep" sorulunca "Gaziantep" de sayilir
+    override fun getWordFrequency(word: String): Int {
+        val capitalized = word.replaceFirstChar { it.titlecase(mainLocale) }
+        var best = -1
+        dictionaryGroups.forEachIndexed { index, group ->
+            for (form in arrayOf(word, capitalized)) {
+                if (group.isBlacklisted(form)) continue
+                if (group.getDict(Dictionary.TYPE_USER)?.isValidWord(form) == true) return 255
+                val frequency = group.getDict(Dictionary.TYPE_MAIN)?.getFrequency(form) ?: -1
+                // ikinci dilin kelimesi (the) ve kisi adlari: bilinen kelime, ama aday olarak one cikmasin
+                best = maxOf(best, if (index == 0) frequency else minOf(frequency, 80))
+                if (best < 0 && group.getDict(Dictionary.TYPE_CONTACTS)?.isValidWord(form) == true) best = 80
+            }
+        }
+        return best
+    }
+
     private fun isBlacklisted(word: String): Boolean = dictionaryGroups.any { it.isBlacklisted(word) }
 
     override fun removeWord(word: String) {

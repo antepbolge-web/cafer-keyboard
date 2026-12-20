@@ -664,6 +664,20 @@ class InputLogicTest {
         assertEquals("hello", text)
     }
 
+    @Test fun `reverted word can be kept, lock suggestion is not typed`() { // Keyboard (Cafer)
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("guzel")
+        getAutocorrectedWithSpaceAfter("güzel", "guzel")
+        assertEquals("güzel ", text)
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("guzel", text)
+        val offer = helium314.keyboard.cafer.KeptWords.offer("guzel").getInfo(0)
+        latinIME.pickSuggestionManually(offer)
+        assertEquals("guzel", text)
+        assert(helium314.keyboard.cafer.KeptWords.contains("Guzel"))
+        assert(!helium314.keyboard.cafer.KeptWords.canOffer("guzel"))
+    }
+
     @Test fun `remove glide typing word on delete`() {
         glideTypingInput("hello")
         assertEquals("hello", text)

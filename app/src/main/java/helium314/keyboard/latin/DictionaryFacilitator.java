@@ -142,6 +142,9 @@ public interface DictionaryFacilitator {
 
     boolean isValidSuggestionWord(final String word);
 
+    /** Keyboard (Cafer): sikligi 0-255, bilinmiyorsa -1; kullanicinin kendi sozlugundeki kelime 255. Kucuk harfle sorulur. */
+    default int getWordFrequency(final String word) { return -1; }
+
     void clearUserHistoryDictionary(final Context context);
 
     String dump(final Context context);

@@ -590,6 +590,36 @@ class SuggestTest {
         assertEquals(listOf("bur", "BUR", "BUT", "BIT", "BUY", "😢", "BUTTER"), result4.mSuggestedWordInfoList.map { it.mWord })
     }
 
+    // Keyboard (Cafer)
+    @Test fun `turkish correction is first and auto-corrects, only for turkish`() {
+        enableAutocorrect(confidenceModest)
+        wordFrequencies = mapOf("güzel" to 152, "yurttaki" to 68, "şey" to 147)
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("gazel", 6500), suggestion("güzel", 6000)))
+
+        currentTypingLocale = Locale("tr")
+        val result = getSuggestedWords(false, "guzel", CapsMode.OFF)
+        assert(result.mWillAutoCorrect)
+        assertEquals(listOf("guzel", "güzel", "guzel", "gazel"), result.mSuggestedWordInfoList.map { it.mWord })
+        val capitalized = getSuggestedWords(false, "Guzel", CapsMode.MANUAL)
+        assertEquals("Güzel", capitalized.getWord(SuggestedWords.INDEX_OF_AUTO_CORRECTION))
+        val split = getSuggestedWords(false, "birşey", CapsMode.OFF)
+        assertEquals("bir şey", split.getWord(SuggestedWords.INDEX_OF_AUTO_CORRECTION))
+
+        currentTypingLocale = Locale.ENGLISH
+        assert(!getSuggestedWords(false, "guzel", CapsMode.OFF).mWillAutoCorrect)
+        wordFrequencies = emptyMap()
+    }
+
+    @Test fun `inflected turkish word is not auto-corrected`() {
+        enableAutocorrect(confidenceModest)
+        currentTypingLocale = Locale("tr")
+        wordFrequencies = mapOf("yurttaki" to 68)
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("yurttaşlardan", Int.MAX_VALUE)))
+        assert(!getSuggestedWords(false, "yurttakilerden", CapsMode.OFF).mWillAutoCorrect)
+        wordFrequencies = emptyMap()
+        assert(getSuggestedWords(false, "yurttakilerden", CapsMode.OFF).mWillAutoCorrect)
+    }
+
     private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode): SuggestedWords {
         val wc = WordComposer()
         if (gesture) wc.setBatchInputPointers(InputPointers(1))
@@ -669,6 +699,7 @@ private var currentTypingLocale = Locale.ENGLISH
 private var tapTypingSuggestions = suggestionResults(emptyList())
 private var glideTypingSuggestions = suggestionResults(emptyList())
 private var nextWordSuggestions = suggestionResults(emptyList())
+private var wordFrequencies = emptyMap<String, Int>()
 
 fun suggestion(word: String, score: Int, locale: Locale = currentTypingLocale, shortcut: Boolean = false) =
     SuggestedWordInfo(
@@ -697,6 +728,8 @@ class ShadowFacilitator {
     fun getMainLocale(): Locale = currentTypingLocale
     @Implementation
     fun hasAtLeastOneInitializedMainDictionary() = true // otherwise no autocorrect
+    @Implementation
+    fun getWordFrequency(word: String): Int = wordFrequencies[word] ?: -1
     @Implementation
     // what is relevant for facilitator?
     // only detecting whether we want next word suggestions (typed word empty and not batch mode)

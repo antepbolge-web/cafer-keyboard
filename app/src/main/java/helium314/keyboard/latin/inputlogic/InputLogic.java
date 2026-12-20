@@ -130,6 +130,8 @@ public final class InputLogic {
     private String mWordBeingCorrectedByCursor = null;
 
     private boolean mJustRevertedACommit = false;
+    // Keyboard (Cafer): duzeltmesi geri alinan kelime; seritte "bir daha duzeltme" onerilir
+    @Nullable private String mRevertedWord = null;
 
     private long mCursorMoveExpectedUntil = 0L;
 
@@ -289,6 +291,16 @@ public final class InputLogic {
     // interface
     public InputTransaction onPickSuggestionManually(SettingsValues settingsValues, SuggestedWordInfo suggestionInfo,
             CapsMode keyboardCapsMode, String currentKeyboardScript, LatinIME.UIHandler handler) {
+        // Keyboard (Cafer): kilit onerisi metne yazilmaz, kelime bir daha duzeltilmez
+        final String keptWord = helium314.keyboard.cafer.KeptWords.offeredWord(suggestionInfo);
+        if (keptWord != null) {
+            mRevertedWord = null;
+            helium314.keyboard.cafer.KeptWords.keep(mLatinIME, keptWord);
+            final InputTransaction transaction = new InputTransaction(settingsValues,
+                    Event.createSuggestionPickedEvent(suggestionInfo), SystemClock.uptimeMillis(), mSpaceState, keyboardCapsMode);
+            transaction.setRequiresUpdateSuggestions();
+            return transaction;
+        }
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji();
         }
@@ -492,6 +504,7 @@ public final class InputLogic {
             CapsMode keyboardCapsMode, String currentKeyboardScript, LatinIME.UIHandler handler) {
         mWordBeingCorrectedByCursor = null;
         mJustRevertedACommit = false;
+        mRevertedWord = null;
 
         if (GestureDataGatheringKt.useBackgroundGathering && mConnection.hasSelection())
             BackgroundGatheringCache.INSTANCE.onEditSelection(mConnection.getSelectedText(0), mConnection.getTextBeforeCursor(40, 0), mConnection.getTextAfterCursor(40, 0));
@@ -1796,6 +1809,11 @@ public final class InputLogic {
             return;
         }
 
+        if (mRevertedWord != null && mJustRevertedACommit && !mWordComposer.isComposingWord()) { // Keyboard (Cafer)
+            mSuggestionStripViewAccessor.setSuggestions(helium314.keyboard.cafer.KeptWords.offer(mRevertedWord));
+            return;
+        }
+
         if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             return;
@@ -2033,6 +2051,8 @@ public final class InputLogic {
             mConnection.commitText(textToCommit, 1);
             if (usePhantomSpace) {
                 mJustRevertedACommit = true;
+                final String reverted = originallyTypedWord.toString();
+                mRevertedWord = helium314.keyboard.cafer.KeptWords.canOffer(reverted) ? reverted : null;
                 mSpaceState = SpaceState.PHANTOM;
             }
         } else {
