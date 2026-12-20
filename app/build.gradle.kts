@@ -13,8 +13,8 @@ android {
         applicationId = "tr.cafer.keyboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.4.0"
+        versionCode = 16
+        versionName = "1.5.0"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))

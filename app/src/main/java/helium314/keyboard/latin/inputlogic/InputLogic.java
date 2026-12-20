@@ -815,6 +815,12 @@ public final class InputLogic {
             case KeyCode.SHORTCUTS: // Keyboard (Cafer)
                 KeyboardSwitcher.getInstance().toggleShortcutPanel();
                 break;
+            case KeyCode.PROMPTS: // Keyboard (Cafer)
+                KeyboardSwitcher.getInstance().togglePromptPanel();
+                break;
+            case KeyCode.APP_RULES: // Keyboard (Cafer)
+                KeyboardSwitcher.getInstance().toggleAppRulesPanel();
+                break;
             case KeyCode.RED_PEN: // Keyboard (Cafer): yarim kalan kelime metne islensin, sonra panel metni okusun
                 if (mWordComposer.isComposingWord())
                     resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), false);

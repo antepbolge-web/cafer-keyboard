@@ -125,6 +125,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val enabledToolKeyBackground = GradientDrawable()
     private var direction = 1 // 1 if LTR, -1 if RTL
 
+    // Keyboard (Cafer): init updateKeys cagirir, bu yuzden init blogundan once durmali
+    private var appKey: ToolbarKey? = null
+    private val appKeyCopies = mutableListOf<View>()
     private val toolbarKeyLayoutParams = LinearLayout.LayoutParams(
         resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width),
         LinearLayout.LayoutParams.MATCH_PARENT
@@ -506,8 +509,27 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
     }
 
-    private fun updateKeys() {
+    // Keyboard (Cafer): uygulama kuralinin one aldigi tus; seritte ve acik arac cubugunda basa gecici bir kopya konur
+    private fun showAppKey() {
+        val key = helium314.keyboard.cafer.AppRules.current?.key
+        if (key == appKey) return
+        appKeyCopies.forEach { (it.parent as? ViewGroup)?.removeView(it) }
+        appKeyCopies.clear()
+        appKey?.let { old -> for (group in listOf(toolbar, pinnedKeys)) group.findViewWithTag<View>(old)?.isVisible = true }
+        appKey = key ?: return
+        for (group in listOf(toolbar, pinnedKeys)) {
+            group.findViewWithTag<View>(key)?.isVisible = false
+            val button = createToolbarKey(context, key)
+            button.layoutParams = LinearLayout.LayoutParams(toolbarKeyLayoutParams)
+            setupKey(button, Settings.getValues().mColors)
+            group.addView(button, 0)
+            appKeyCopies.add(button)
+        }
+    }
+
+    fun updateKeys() { // Keyboard (Cafer): private idi
         updateVoiceKey()
+        showAppKey()
         helium314.keyboard.cafer.WrittenStyle.show(toolbar, pinnedKeys) // Keyboard (Cafer)
         val settingsValues = Settings.getValues()
 

@@ -98,6 +98,8 @@ fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomTool
     SHORTCUTS -> KeyCode.SHORTCUTS
     RED_PEN -> KeyCode.RED_PEN
     WRITTEN_STYLE -> KeyCode.WRITTEN_STYLE
+    PROMPTS -> KeyCode.PROMPTS
+    APP_RULES -> KeyCode.APP_RULES
 }
 
 fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getCustomToolbarLongpressCode(key) ?: when (key) {
@@ -124,7 +126,7 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
 enum class ToolbarKey {
     VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
     INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, SHORTCUTS, RED_PEN, WRITTEN_STYLE
+    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, SHORTCUTS, RED_PEN, WRITTEN_STYLE, PROMPTS, APP_RULES
 }
 
 enum class ToolbarMode {
@@ -135,7 +137,7 @@ val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java))
 
 val defaultToolbarPref by lazy {
     // Keyboard (Cafer): kisayol tusu acik arac cubugunda da ilk sirada, yaninda Kirmizi Kalem ve yazi dili
-    val default = listOf(SHORTCUTS, RED_PEN, WRITTEN_STYLE, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
+    val default = listOf(SHORTCUTS, RED_PEN, WRITTEN_STYLE, PROMPTS, APP_RULES, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
@@ -171,6 +173,8 @@ private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: 
     }
     if (pref == Settings.PREF_TOOLBAR_KEYS) addAfter(RED_PEN, SHORTCUTS)
     if (pref == Settings.PREF_TOOLBAR_KEYS) addAfter(WRITTEN_STYLE, RED_PEN)
+    if (pref == Settings.PREF_TOOLBAR_KEYS) addAfter(PROMPTS, WRITTEN_STYLE)
+    if (pref == Settings.PREF_TOOLBAR_KEYS) addAfter(APP_RULES, PROMPTS)
     if (pref == Settings.PREF_PINNED_TOOLBAR_KEYS) addAfter(WRITTEN_STYLE, SHORTCUTS)
     splitDefault.forEach { entry ->
         val keyWithSeparator = entry.substringBefore(Separators.KV) + Separators.KV

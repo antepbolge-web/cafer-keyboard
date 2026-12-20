@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import helium314.keyboard.latin.utils.prefs
 
 /** Kisayol ekle / duzenle / toplu ekle ekrani. Klavye panelinden (⚡) acilir. */
 class ShortcutEditActivity : Activity() {
@@ -25,6 +26,7 @@ class ShortcutEditActivity : Activity() {
         const val MODE_ADD = "add"
         const val MODE_EDIT = "edit"
         const val MODE_BULK = "bulk"
+        const val MODE_PROMPT = "prompt"
         private const val REQ_CSV = 41
         private const val REQ_BACKUP = 42
         private const val REQ_RESTORE = 43
@@ -37,7 +39,30 @@ class ShortcutEditActivity : Activity() {
         val mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_ADD
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(24), dp(20), dp(20)) }
         setContentView(ScrollView(this).apply { addView(root) })
-        if (mode == MODE_BULK) buildBulk(root) else buildSingle(root, mode)
+        when (mode) {
+            MODE_BULK -> buildBulk(root)
+            MODE_PROMPT -> buildPrompt(root)
+            else -> buildSingle(root, mode)
+        }
+    }
+
+    private fun buildPrompt(root: LinearLayout) {
+        val oldName = intent.getStringExtra(EXTRA_SHORTCUT)
+        root.addView(title(if (oldName != null) "Promptu düzenle" else "Yeni prompt"))
+        root.addView(label("Kısa adı (ör. Özetle)"))
+        val name = edit(singleLine = true).apply { setText(oldName ?: "") }
+        root.addView(name)
+        root.addView(label("Prompt\nSormasını istediğiniz yere {Hangi konu?} gibi bir soru yazın."))
+        val value = edit(singleLine = false).apply { setText(intent.getStringExtra(EXTRA_TEXT) ?: ""); minLines = 5; gravity = Gravity.TOP }
+        root.addView(value)
+        root.addView(button("Kaydet") {
+            val n = name.text.toString().trim()
+            val v = value.text.toString()
+            if (n.isEmpty() || v.isBlank()) { toast("Ad ve prompt boş olamaz."); return@button }
+            PromptStore.put(prefs(), Prompt(n, v), oldName)
+            toast("Kaydedildi: $n")
+            finish()
+        })
     }
 
     private fun buildSingle(root: LinearLayout, mode: String) {

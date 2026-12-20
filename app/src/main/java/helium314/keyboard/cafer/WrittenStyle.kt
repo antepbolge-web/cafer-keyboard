@@ -20,15 +20,23 @@ object WrittenStyle {
 
     @JvmStatic fun read(prefs: SharedPreferences) = prefs.getBoolean(PREF, false)
 
+    /** Uygulama kurali acmissa ayardan once gelir; o kutuda elle kapatilabilir. */
+    @Volatile var forApp: Boolean? = null
+
+    val isOn get() = forApp ?: Settings.getValues().mWrittenStyle
+
     fun toggle(prefs: SharedPreferences) {
-        val on = !read(prefs)
-        prefs.edit { putBoolean(PREF, on) }
+        val on = !isOn
+        if (forApp != null) {
+            forApp = on
+            KeyboardSwitcher.getInstance().updateStripKeys()
+        } else prefs.edit { putBoolean(PREF, on) }
         KeyboardSwitcher.getInstance().showToast(if (on) "Yazı dili açık" else "Yazı dili kapalı", true)
     }
 
     /** Acikken dugme mavi daire olur; oneri seridindeki kopyasi yalniz acikken gorunur, yer kaplamasin. */
     fun show(toolbar: ViewGroup, pinnedKeys: ViewGroup) {
-        val on = Settings.getValues().mWrittenStyle
+        val on = isOn
         toolbar.findViewWithTag<ImageButton>(ToolbarKey.WRITTEN_STYLE)?.let { paint(it, on) }
         pinnedKeys.findViewWithTag<ImageButton>(ToolbarKey.WRITTEN_STYLE)?.let { paint(it, on); it.isVisible = on }
     }

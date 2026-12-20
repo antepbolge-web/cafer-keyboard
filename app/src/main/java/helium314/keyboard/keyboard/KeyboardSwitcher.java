@@ -79,6 +79,8 @@ public final class KeyboardSwitcher {
     private helium314.keyboard.cafer.ShortcutPanelView mShortcutPanelView;
     private helium314.keyboard.cafer.RedPenPanelView mRedPenPanelView;
     private helium314.keyboard.cafer.ShortcutAskView mShortcutAskView;
+    private helium314.keyboard.cafer.CaferPanel mPromptPanelView;
+    private helium314.keyboard.cafer.CaferPanel mAppRulesPanelView;
     private TextView mFakeToastView;
     private ImageView mBackgroundGatheringIndicator;
     private LatinIME mLatinIME;
@@ -238,7 +240,24 @@ public final class KeyboardSwitcher {
     public void hideShortcutPanel() {
         if (mShortcutPanelView != null) mShortcutPanelView.setVisibility(View.GONE);
         if (mRedPenPanelView != null) mRedPenPanelView.hide();
+        if (mPromptPanelView != null) mPromptPanelView.hide();
+        if (mAppRulesPanelView != null) mAppRulesPanelView.hide();
     }
+
+    // Keyboard (Cafer): ✦ prompt paneli ve uygulamaya gore klavye
+    public void togglePromptPanel() { togglePanel(mPromptPanelView); }
+    public void toggleAppRulesPanel() { togglePanel(mAppRulesPanelView); }
+
+    private void togglePanel(@Nullable final helium314.keyboard.cafer.CaferPanel panel) {
+        if (panel == null) return;
+        final boolean open = panel.getVisibility() == View.VISIBLE;
+        hideShortcutPanel();
+        if (!open) panel.show(mLatinIME);
+    }
+
+    // Keyboard (Cafer): uygulama kurali
+    public void setNumpadLayout() { mState.setLayout(LayoutDirective.Utility.NUMPAD); }
+    public void updateStripKeys() { if (mSuggestionStripView != null) mSuggestionStripView.updateKeys(); }
 
     // Keyboard (Cafer): soran kalip ({Kime?}) tuslarin ustunde sorar
     public boolean canAskShortcut() { return mShortcutAskView != null && isShowingStripContainer(); }
@@ -599,6 +618,8 @@ public final class KeyboardSwitcher {
         mShortcutPanelView.setOnClose(this::hideShortcutPanel);
         mRedPenPanelView = mCurrentInputView.findViewById(R.id.red_pen_panel_view);
         mRedPenPanelView.setStrip(mCurrentInputView.findViewById(R.id.strip_container));
+        mPromptPanelView = mCurrentInputView.findViewById(R.id.prompt_panel_view);
+        mAppRulesPanelView = mCurrentInputView.findViewById(R.id.app_rules_panel_view);
         helium314.keyboard.cafer.ShortcutAskView.closeOpen();
         mShortcutAskView = new helium314.keyboard.cafer.ShortcutAskView(mCurrentInputView.getContext(),
                 mCurrentInputView.findViewById(R.id.strip_container));

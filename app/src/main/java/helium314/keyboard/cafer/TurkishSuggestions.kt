@@ -9,7 +9,6 @@ import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.dictionary.Dictionary
-import helium314.keyboard.latin.settings.Settings
 import java.util.Collections
 
 /** TurkishCorrector'un kararini HeliBoard'un oneri listesine uygular. */
@@ -38,7 +37,7 @@ object TurkishSuggestions {
             put(suggestions, capitalize(doubtful), autoCorrect = false)
             return false
         }
-        val written = Settings.getValues().mWrittenStyle
+        val written = WrittenStyle.isOn
         if (lettersOnly && lexicon.frequency(word) != 255)
             RedPen.rewrite(word, isName, written, lexicon)?.let { return put(suggestions, capitalize(it), autoCorrect = true) }
         val result = TurkishCorrector.correct(typed, isName, lexicon)

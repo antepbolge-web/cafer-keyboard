@@ -904,6 +904,7 @@ public class LatinIME extends InputMethodService implements
             }
             return;
         }
+        if (isDifferentTextField) helium314.keyboard.cafer.AppRules.onStartInput(this, editorInfo); // Keyboard (Cafer)
         Log.i(TAG, (restarting ? "Res" : "S") +"tarting input. Cursor position = " + editorInfo.initialSelStart + "," + editorInfo.initialSelEnd);
         if (DebugFlags.DEBUG_ENABLED) {
             EditorInfoCompatUtils.INSTANCE.debugLog(editorInfo, TAG);
@@ -998,6 +999,7 @@ public class LatinIME extends InputMethodService implements
             // Space state must be updated before calling updateShiftState
             switcher.updateShiftState(getCurrentAutoCapsState(), getCurrentRecapitalizeState());
         }
+        if (isDifferentTextField) helium314.keyboard.cafer.AppRules.showLayout(editorInfo); // Keyboard (Cafer)
         // Set neutral suggestions and show the toolbar if the "Auto show toolbar" setting is enabled.
         if (!mHandler.hasPendingResumeSuggestions()) {
             mHandler.cancelUpdateSuggestionStrip();
