@@ -798,6 +798,11 @@ public final class InputLogic {
             case KeyCode.SHORTCUTS: // Keyboard (Cafer)
                 KeyboardSwitcher.getInstance().toggleShortcutPanel();
                 break;
+            case KeyCode.RED_PEN: // Keyboard (Cafer): yarim kalan kelime metne islensin, sonra panel metni okusun
+                if (mWordComposer.isComposingWord())
+                    resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), false);
+                KeyboardSwitcher.getInstance().toggleRedPen();
+                break;
             case KeyCode.SHIFT_ENTER:
                 // todo: try using sendDownUpKeyEventWithMetaState() and remove the key code maybe
                 final Event tmpEvent = Event.createSoftwareKeypressEvent(Constants.CODE_ENTER,
@@ -1971,6 +1976,21 @@ public final class InputLogic {
     private void doShowSuggestionsAndClearAutoCorrectionIndicator(final SuggestedWords suggestedWords) {
         mIsAutoCorrectionIndicatorOn = false;
         mLatinIME.mHandler.setSuggestions(withKeepOffer(suggestedWords));
+    }
+
+    // Keyboard (Cafer): Kirmizi Kalem'in sonucu; metin bu arada degistiyse hicbir sey yazmaz, false doner
+    public boolean replaceChecked(final helium314.keyboard.cafer.CheckedText source, final String text) {
+        mConnection.beginBatchEdit();
+        try {
+            if (!source.isStillThere(mLatinIME.getCurrentInputConnection())) return false;
+            resetComposingState(true);
+            if (!mConnection.setSelection(source.getStart(), source.getEnd())) return false;
+            mConnection.commitText(text, 1);
+            mSpaceState = SpaceState.NONE;
+            return true;
+        } finally {
+            mConnection.endBatchEdit();
+        }
     }
 
     // Keyboard (Cafer): duzeltme geri alininca kelime hemen yeniden acilir (composing), oneri o kelime acikken eklenir

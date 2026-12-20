@@ -2,6 +2,7 @@
 package helium314.keyboard.cafer
 
 import android.content.Context
+import android.database.ContentObserver
 import android.provider.UserDictionary.Words
 import helium314.keyboard.latin.DictionaryFacilitator
 import helium314.keyboard.latin.SuggestedWords
@@ -57,6 +58,33 @@ object KeptWords {
 
     @JvmStatic fun contains(word: String) = key(word) in recent
 
+    @Volatile private var observing = false
+
+    /** Kelime Kisisel sozluk'ten silinince kilit de hemen kalksin. */
+    private fun observe(app: Context) {
+        if (observing) return
+        observing = true
+        try {
+            app.contentResolver.registerContentObserver(Words.CONTENT_URI, true, object : ContentObserver(null) {
+                override fun onChange(selfChange: Boolean) {
+                    val saved = HashSet<String>()
+                    try {
+                        app.contentResolver.query(Words.CONTENT_URI, arrayOf(Words.WORD), null, null, null)?.use { c ->
+                            while (c.moveToNext()) c.getString(0)?.let { saved.add(it) }
+                        } ?: return
+                    } catch (_: Exception) { return }
+                    retainSaved(saved)
+                }
+            })
+        } catch (_: Exception) { observing = false }
+    }
+
+    /** Sozlukte artik olmayan kelimelerin kilidini kaldirir. */
+    fun retainSaved(saved: Collection<String>) {
+        val keys = saved.mapTo(HashSet()) { key(it) }
+        synchronized(recent) { recent.retainAll(keys) }
+    }
+
     @JvmStatic fun canOffer(word: String?) = word != null && word.length in 2..40 && word.all { it.isLetter() } && !contains(word)
 
     /** Duzeltme geri alininca seridin ortasina (yazilan kelimeden hemen sonra) kilit onerisini ekler. */
@@ -78,6 +106,7 @@ object KeptWords {
 
     @JvmStatic fun keep(ctx: Context, word: String) {
         recent.add(key(word))
+        observe(ctx.applicationContext)
         try {
             Words.addWord(ctx, word, FREQUENCY, null, null)
         } catch (_: Exception) { // sozluk saglayicisina erisilemezse bu oturumda yine gecerli

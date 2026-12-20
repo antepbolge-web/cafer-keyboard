@@ -77,6 +77,7 @@ public final class KeyboardSwitcher {
     private FrameLayout mStripContainer;
     private ClipboardHistoryView mClipboardHistoryView;
     private helium314.keyboard.cafer.ShortcutPanelView mShortcutPanelView;
+    private helium314.keyboard.cafer.RedPenPanelView mRedPenPanelView;
     private TextView mFakeToastView;
     private ImageView mBackgroundGatheringIndicator;
     private LatinIME mLatinIME;
@@ -230,11 +231,20 @@ public final class KeyboardSwitcher {
     public void toggleShortcutPanel() {
         if (mShortcutPanelView == null) return;
         if (mShortcutPanelView.getVisibility() == View.VISIBLE) hideShortcutPanel();
-        else mShortcutPanelView.show();
+        else { hideShortcutPanel(); mShortcutPanelView.show(); }
     }
 
     public void hideShortcutPanel() {
         if (mShortcutPanelView != null) mShortcutPanelView.setVisibility(View.GONE);
+        if (mRedPenPanelView != null) mRedPenPanelView.hide();
+    }
+
+    // Keyboard (Cafer): ✎ Kirmizi Kalem, ayni yere acilir; basligi oneri seridini orter
+    public void toggleRedPen() {
+        if (mRedPenPanelView == null) return;
+        final boolean open = mRedPenPanelView.getVisibility() == View.VISIBLE;
+        hideShortcutPanel();
+        if (!open) mRedPenPanelView.show(mLatinIME);
     }
 
     public boolean isImeSuppressedByHardwareKeyboard(
@@ -578,6 +588,8 @@ public final class KeyboardSwitcher {
         mShortcutPanelView = mCurrentInputView.findViewById(R.id.shortcut_panel_view);
         mShortcutPanelView.setKeyboardActionListener(mLatinIME.mKeyboardActionListener);
         mShortcutPanelView.setOnClose(this::hideShortcutPanel);
+        mRedPenPanelView = mCurrentInputView.findViewById(R.id.red_pen_panel_view);
+        mRedPenPanelView.setStrip(mCurrentInputView.findViewById(R.id.strip_container));
         mEmojiTabStripView = mCurrentInputView.findViewById(R.id.emoji_tab_strip);
         mClipboardStripView = mCurrentInputView.findViewById(R.id.clipboard_strip);
         mClipboardStripScrollView = mCurrentInputView.findViewById(R.id.clipboard_strip_scroll_view);

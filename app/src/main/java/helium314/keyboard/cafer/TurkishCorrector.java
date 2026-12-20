@@ -111,6 +111,18 @@ public final class TurkishCorrector {
         return near != null ? new Result(Action.REPLACE, near.word) : NONE;
     }
 
+    /** Sozlukte olan ya da kurala uygun ek almis kelime. Kucuk harfle sorulur. */
+    static boolean isKnown(final String w, final Lexicon dictionary) {
+        return EXTRA.contains(w) || dictionary.frequency(w) >= 0 || w.length() > 2 && isInflected(w, dictionary);
+    }
+
+    /** geldi, gelir, gelmiş gibi bir fiil cekimi mi (kok, mastari sozlukte olan her sey). */
+    static boolean isVerbForm(final String w, final Lexicon lexicon) {
+        for (int cut = w.length() - 1; cut >= 2; cut--)
+            if (infinitive(w.substring(0, cut), lexicon) >= 60 && verbMatches(w, cut, 0, 0)) return true;
+        return false;
+    }
+
     // ---- Turkce harf onarimi ----
 
     private static char twin(final char c) {

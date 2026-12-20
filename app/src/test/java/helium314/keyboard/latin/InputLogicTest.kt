@@ -682,6 +682,11 @@ class InputLogicTest {
         assertEquals("guzel", text)
         assert(helium314.keyboard.cafer.KeptWords.contains("Guzel"))
         assert(!helium314.keyboard.cafer.KeptWords.canOffer("guzel"))
+        // Kisisel sozlukten silinince kilit de kalkar
+        helium314.keyboard.cafer.KeptWords.retainSaved(listOf("Guzel"))
+        assert(helium314.keyboard.cafer.KeptWords.contains("guzel"))
+        helium314.keyboard.cafer.KeptWords.retainSaved(emptyList())
+        assert(!helium314.keyboard.cafer.KeptWords.contains("guzel"))
     }
 
     @Test fun `remove glide typing word on delete`() {

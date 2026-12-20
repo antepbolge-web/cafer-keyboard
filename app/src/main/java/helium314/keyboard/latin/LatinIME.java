@@ -137,6 +137,7 @@ public class LatinIME extends InputMethodService implements
             DictionaryFacilitatorProvider.getDictionaryFacilitator(false);
     private final DictionaryFacilitator mOriginalDictionaryFacilitator = mDictionaryFacilitator;
     final InputLogic mInputLogic = new InputLogic(this, this, mDictionaryFacilitator);
+    public InputLogic getInputLogic() { return mInputLogic; } // Keyboard (Cafer): Kirmizi Kalem paneli icin
 
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private View mInputView;
