@@ -78,6 +78,7 @@ public final class KeyboardSwitcher {
     private ClipboardHistoryView mClipboardHistoryView;
     private helium314.keyboard.cafer.ShortcutPanelView mShortcutPanelView;
     private helium314.keyboard.cafer.RedPenPanelView mRedPenPanelView;
+    private helium314.keyboard.cafer.ShortcutAskView mShortcutAskView;
     private TextView mFakeToastView;
     private ImageView mBackgroundGatheringIndicator;
     private LatinIME mLatinIME;
@@ -237,6 +238,14 @@ public final class KeyboardSwitcher {
     public void hideShortcutPanel() {
         if (mShortcutPanelView != null) mShortcutPanelView.setVisibility(View.GONE);
         if (mRedPenPanelView != null) mRedPenPanelView.hide();
+    }
+
+    // Keyboard (Cafer): soran kalip ({Kime?}) tuslarin ustunde sorar
+    public boolean canAskShortcut() { return mShortcutAskView != null && isShowingStripContainer(); }
+
+    public void askShortcut(final String name, final String text, final androidx.core.util.Consumer<String> done) {
+        hideShortcutPanel();
+        mShortcutAskView.open(name, text, filled -> { done.accept(filled); return kotlin.Unit.INSTANCE; });
     }
 
     // Keyboard (Cafer): ✎ Kirmizi Kalem, ayni yere acilir; basligi oneri seridini orter
@@ -590,6 +599,13 @@ public final class KeyboardSwitcher {
         mShortcutPanelView.setOnClose(this::hideShortcutPanel);
         mRedPenPanelView = mCurrentInputView.findViewById(R.id.red_pen_panel_view);
         mRedPenPanelView.setStrip(mCurrentInputView.findViewById(R.id.strip_container));
+        helium314.keyboard.cafer.ShortcutAskView.closeOpen();
+        mShortcutAskView = new helium314.keyboard.cafer.ShortcutAskView(mCurrentInputView.getContext(),
+                mCurrentInputView.findViewById(R.id.strip_container));
+        mShortcutPanelView.setOnAsk((name, text) -> {
+            askShortcut(name, text, filled -> mLatinIME.getInputLogic().fillShortcut("", filled));
+            return kotlin.Unit.INSTANCE;
+        });
         mEmojiTabStripView = mCurrentInputView.findViewById(R.id.emoji_tab_strip);
         mClipboardStripView = mCurrentInputView.findViewById(R.id.clipboard_strip);
         mClipboardStripScrollView = mCurrentInputView.findViewById(R.id.clipboard_strip_scroll_view);
@@ -672,6 +688,7 @@ public final class KeyboardSwitcher {
 
         @Override
         public void setEmojiKeyboard() {
+            helium314.keyboard.cafer.ShortcutAskView.closeOpen(); // Keyboard (Cafer)
             if (DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard");
             }
@@ -693,6 +710,7 @@ public final class KeyboardSwitcher {
 
         @Override
         public void setClipboardKeyboard() {
+            helium314.keyboard.cafer.ShortcutAskView.closeOpen(); // Keyboard (Cafer)
             if (DEBUG_ACTION) {
                 Log.d(TAG, "setClipboardKeyboard");
             }

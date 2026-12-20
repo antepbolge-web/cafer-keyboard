@@ -689,6 +689,22 @@ class InputLogicTest {
         assert(!helium314.keyboard.cafer.KeptWords.contains("guzel"))
     }
 
+    @Test fun `filled template replaces the shortcut`() { // Keyboard (Cafer)
+        chainInput("slm kargo")
+        latinIME.mInputLogic.fillShortcut("kargo", "Merhaba Ahmet")
+        assertEquals("slm Merhaba Ahmet ", text)
+        latinIME.mInputLogic.fillShortcut("yok", "son")
+        assertEquals("slm Merhaba Ahmet son", text)
+    }
+
+    @Test fun `picked date replaces the whole phrase`() { // Keyboard (Cafer)
+        val today = java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.ROOT).format(java.util.Date())
+        chainInput("son bugün")
+        latinIME.pickSuggestionManually(helium314.keyboard.cafer.DateOffers.add(SuggestedWords(
+            arrayListOf(SuggestedWordInfo("bugün", "", 0, 0, null, 0, 0)), null, null, false, false, false, 0, 0), "bugün").getInfo(1))
+        assertEquals("son $today", text)
+    }
+
     @Test fun `remove glide typing word on delete`() {
         glideTypingInput("hello")
         assertEquals("hello", text)

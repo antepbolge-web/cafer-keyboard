@@ -46,7 +46,7 @@ class ShortcutEditActivity : Activity() {
         root.addView(label("Kısayol (boşluksuz, ör. slm)"))
         val key = edit(singleLine = true).apply { setText(old?.shortcut ?: "") }
         root.addView(key)
-        root.addView(label("Yazılacak metin"))
+        root.addView(label("Yazılacak metin\nSormasını istediğiniz yere {Kime?} yazın. Tarih için %tarih%, saat için %saat%."))
         val value = edit(singleLine = false).apply { setText(old?.text ?: ""); minLines = 3 }
         root.addView(value)
         root.addView(button("Kaydet") {

@@ -25,6 +25,8 @@ class ShortcutPanelView @JvmOverloads constructor(context: Context, attrs: Attri
     private var listener: KeyboardActionListener? = null
     /** Panel kapanmak istediginde (yazi yazildi ya da ⌨) KeyboardSwitcher bunu cagirir. */
     var onClose: Runnable? = null
+    /** {Kime?} gibi sorusu olan kalip: (kisayol, metin) sorulur, sonra yazilir. */
+    var onAsk: ((String, String) -> Unit)? = null
 
     private val title = text(20f, bold = true)
     private val list = LinearLayout(context).apply { orientation = VERTICAL }
@@ -86,7 +88,12 @@ class ShortcutPanelView @JvmOverloads constructor(context: Context, attrs: Attri
             contentDescription = "Sil"
             setOnClickListener { ShortcutStore.delete(context, s); reload() }
         })
-        setOnClickListener { listener?.onTextInput(s.text); onClose?.run() }
+        setOnClickListener {
+            val filled = ShortcutExpander.fillVariables(s.text, java.util.Date())
+            onClose?.run()
+            val ask = onAsk
+            if (ask != null && QuestionForm.hasQuestions(filled)) ask(s.shortcut, filled) else listener?.onTextInput(filled)
+        }
         setOnLongClickListener { open(ShortcutEditActivity.MODE_EDIT, s); true }
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(7) }
     }

@@ -301,6 +301,23 @@ public final class InputLogic {
             transaction.setRequiresUpdateSuggestions();
             return transaction;
         }
+        // Keyboard (Cafer): tarih onerisi yalniz son kelimenin degil, butun ifadenin ("haftaya salı") yerine gecer
+        final int datePhrase = helium314.keyboard.cafer.DateOffers.lengthToReplace(suggestionInfo, mConnection.getTextBeforeCursor(40, 0));
+        if (datePhrase > 0) {
+            mConnection.beginBatchEdit();
+            mConnection.finishComposingText();
+            resetComposingState(true);
+            mConnection.deleteTextBeforeCursor(datePhrase);
+            mConnection.commitText(suggestionInfo.mWord, 1);
+            mConnection.endBatchEdit();
+            mSpaceState = SpaceState.PHANTOM;
+            final InputTransaction transaction = new InputTransaction(settingsValues,
+                    Event.createSuggestionPickedEvent(suggestionInfo), SystemClock.uptimeMillis(), mSpaceState, keyboardCapsMode);
+            transaction.setDidAffectContents();
+            transaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+            handler.postUpdateSuggestionStrip(SuggestedWords.INPUT_STYLE_NONE);
+            return transaction;
+        }
         if (isInlineEmojiSearchAction()) {
             deleteTextReplacedByEmoji();
         }
@@ -1195,6 +1212,16 @@ public final class InputLogic {
                 ? helium314.keyboard.cafer.ShortcutExpander.expansionFor(mLatinIME,
                         mWordComposer.getTypedWord(), getDictionaryFacilitatorLocale())
                 : null;
+        // Keyboard (Cafer): soran kalip ({Kime?}): kisayol oldugu gibi kalir, cevaplar bitince fillShortcut yerine koyar
+        if (shortcutExpansion != null && helium314.keyboard.cafer.QuestionForm.hasQuestions(shortcutExpansion)) {
+            final String typed = mWordComposer.getTypedWord();
+            if (KeyboardSwitcher.getInstance().canAskShortcut()) {
+                commitTyped(settingsValues, LastComposedWord.NOT_A_SEPARATOR);
+                mSpaceState = SpaceState.NONE;
+                KeyboardSwitcher.getInstance().askShortcut(typed, shortcutExpansion, text -> fillShortcut(typed, text));
+                return;
+            }
+        }
         if (shortcutExpansion != null) {
             final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                     : StringUtils.newSingleCodePointString(codePoint);
@@ -1978,6 +2005,26 @@ public final class InputLogic {
         mLatinIME.mHandler.setSuggestions(withKeepOffer(suggestedWords));
     }
 
+    // Keyboard (Cafer): "haftaya salı" yazilirken tarihi serite ekler
+    private SuggestedWords withDateOffer(final SuggestedWords suggestedWords) {
+        if (!mWordComposer.isComposingWord() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()
+                || !"tr".equals(mDictionaryFacilitator.getMainLocale().getLanguage())) return suggestedWords;
+        return helium314.keyboard.cafer.DateOffers.add(suggestedWords, mConnection.getTextBeforeCursor(40, 0));
+    }
+
+    // Keyboard (Cafer): imlecten onceki kisayolu (hala oradaysa) doldurulmus kalipla degistirir
+    public void fillShortcut(final String typed, final String text) {
+        mConnection.beginBatchEdit();
+        mConnection.finishComposingText();
+        resetComposingState(true);
+        final boolean isThere = !typed.isEmpty() && TextUtils.equals(mConnection.getTextBeforeCursor(typed.length(), 0), typed);
+        if (isThere) mConnection.deleteTextBeforeCursor(typed.length());
+        mConnection.commitText(isThere ? text + " " : text, 1);
+        mConnection.endBatchEdit();
+        mSpaceState = SpaceState.NONE;
+        mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
+    }
+
     // Keyboard (Cafer): Kirmizi Kalem'in sonucu; metin bu arada degistiyse hicbir sey yazmaz, false doner
     public boolean replaceChecked(final helium314.keyboard.cafer.CheckedText source, final String text) {
         mConnection.beginBatchEdit();
@@ -1995,7 +2042,7 @@ public final class InputLogic {
 
     // Keyboard (Cafer): duzeltme geri alininca kelime hemen yeniden acilir (composing), oneri o kelime acikken eklenir
     public SuggestedWords withKeepOffer(final SuggestedWords suggestedWords) {
-        if (mRevertedWord == null || !mRevertedWord.equals(mWordComposer.getTypedWord())) return suggestedWords;
+        if (mRevertedWord == null || !mRevertedWord.equals(mWordComposer.getTypedWord())) return withDateOffer(suggestedWords);
         return helium314.keyboard.cafer.KeptWords.withOffer(suggestedWords, mRevertedWord);
     }
 
