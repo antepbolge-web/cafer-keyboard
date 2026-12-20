@@ -610,6 +610,21 @@ class SuggestTest {
         wordFrequencies = emptyMap()
     }
 
+    @Test fun `joined particle is split, doubtful one is only offered`() {
+        enableAutocorrect(confidenceModest)
+        currentTypingLocale = Locale("tr")
+        wordFrequencies = mapOf("bende" to 105, "yada" to 129, "gelmek" to 115)
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("benden", 6500)))
+        val split = getSuggestedWords(false, "geliyormusun", CapsMode.OFF)
+        assert(split.mWillAutoCorrect)
+        assertEquals("geliyor musun", split.getWord(SuggestedWords.INDEX_OF_AUTO_CORRECTION))
+        val doubt = getSuggestedWords(false, "bende", CapsMode.OFF)
+        assert(!doubt.mWillAutoCorrect)
+        assertEquals("ben de", doubt.getWord(1))
+        assert(!getSuggestedWords(false, "yapıcam", CapsMode.OFF).mSuggestedWordInfoList.any { it.mWord == "yapacağım" })
+        wordFrequencies = emptyMap()
+    }
+
     @Test fun `inflected turkish word is not auto-corrected`() {
         enableAutocorrect(confidenceModest)
         currentTypingLocale = Locale("tr")

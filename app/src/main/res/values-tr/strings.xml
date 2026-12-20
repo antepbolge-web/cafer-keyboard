@@ -172,6 +172,7 @@
     <string name="clipboard" tools:keep="@string/clipboard">Pano</string>
     <string name="shortcuts" tools:keep="@string/shortcuts">Kısayollar</string>
     <string name="red_pen" tools:keep="@string/red_pen">Kırmızı Kalem (yazım düzelt)</string>
+    <string name="written_style" tools:keep="@string/written_style">Yazı dili (yapıcam → yapacağım)</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Panoyu temizle</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">İşlevsel tuşlar</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">İşlevsel tuşlar (Semboller)</string>

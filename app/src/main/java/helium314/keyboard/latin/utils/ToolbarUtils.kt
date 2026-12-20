@@ -97,6 +97,7 @@ fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomTool
     BACKGROUND_GATHERING -> KeyCode.BACKGROUND_GATHERING
     SHORTCUTS -> KeyCode.SHORTCUTS
     RED_PEN -> KeyCode.RED_PEN
+    WRITTEN_STYLE -> KeyCode.WRITTEN_STYLE
 }
 
 fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getCustomToolbarLongpressCode(key) ?: when (key) {
@@ -123,7 +124,7 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
 enum class ToolbarKey {
     VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
     INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, SHORTCUTS, RED_PEN
+    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END, BACKGROUND_GATHERING, SHORTCUTS, RED_PEN, WRITTEN_STYLE
 }
 
 enum class ToolbarMode {
@@ -133,16 +134,17 @@ enum class ToolbarMode {
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
 val defaultToolbarPref by lazy {
-    // Keyboard (Cafer): kisayol tusu acik arac cubugunda da ilk sirada, yaninda Kirmizi Kalem
-    val default = listOf(SHORTCUTS, RED_PEN, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
+    // Keyboard (Cafer): kisayol tusu acik arac cubugunda da ilk sirada, yaninda Kirmizi Kalem ve yazi dili
+    val default = listOf(SHORTCUTS, RED_PEN, WRITTEN_STYLE, SETTINGS, VOICE, CLIPBOARD, UNDO, REDO, SELECT_WORD, COPY, PASTE, LEFT, RIGHT)
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
-// Keyboard (Cafer): kisayol tusu varsayilan olarak sabit ve ilk sirada
-val defaultPinnedToolbarPref = (listOf(SHORTCUTS) + entries.filterNot { it == CLOSE_HISTORY || it == SHORTCUTS })
-    .joinToString(Separators.ENTRY) { it.name + Separators.KV + (it == SHORTCUTS) }
+// Keyboard (Cafer): kisayol tusu varsayilan olarak sabit ve ilk sirada; yazi dili yalniz acikken gorunur (WrittenStyle)
+private val pinnedByDefault = listOf(SHORTCUTS, WRITTEN_STYLE)
+val defaultPinnedToolbarPref = (pinnedByDefault + entries.filterNot { it == CLOSE_HISTORY || it in pinnedByDefault })
+    .joinToString(Separators.ENTRY) { it.name + Separators.KV + (it in pinnedByDefault) }
 
 val defaultClipboardToolbarPref by lazy {
     val default = listOf(CLEAR_CLIPBOARD, UP, DOWN, LEFT, RIGHT, UNDO, CUT, COPY, PASTE, SELECT_WORD, CLOSE_HISTORY)
@@ -162,9 +164,14 @@ private fun upgradeToolbarPref(prefs: SharedPreferences, pref: String, default: 
     if (!prefs.contains(pref)) return
     val list = prefs.getString(pref, default)!!.split(Separators.ENTRY).toMutableList()
     val splitDefault = defaultToolbarPref.split(Separators.ENTRY)
-    // Keyboard (Cafer): guncelleyende Kirmizi Kalem arac cubugunda acik ve ⚡'nin yaninda gelsin
-    if (pref == Settings.PREF_TOOLBAR_KEYS && list.none { it.startsWith(RED_PEN.name + Separators.KV) })
-        list.add(list.indexOfFirst { it.startsWith(SHORTCUTS.name + Separators.KV) } + 1, RED_PEN.name + Separators.KV + true)
+    // Keyboard (Cafer): guncelleyende yeni tuslarimiz acik ve yerinde gelsin
+    fun addAfter(key: ToolbarKey, before: ToolbarKey) {
+        if (list.none { it.startsWith(key.name + Separators.KV) })
+            list.add(list.indexOfFirst { it.startsWith(before.name + Separators.KV) } + 1, key.name + Separators.KV + true)
+    }
+    if (pref == Settings.PREF_TOOLBAR_KEYS) addAfter(RED_PEN, SHORTCUTS)
+    if (pref == Settings.PREF_TOOLBAR_KEYS) addAfter(WRITTEN_STYLE, RED_PEN)
+    if (pref == Settings.PREF_PINNED_TOOLBAR_KEYS) addAfter(WRITTEN_STYLE, SHORTCUTS)
     splitDefault.forEach { entry ->
         val keyWithSeparator = entry.substringBefore(Separators.KV) + Separators.KV
         if (list.none { it.startsWith(keyWithSeparator) })

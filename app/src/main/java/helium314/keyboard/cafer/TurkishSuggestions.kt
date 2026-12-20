@@ -9,6 +9,7 @@ import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.WordComposer
 import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.settings.Settings
 import java.util.Collections
 
 /** TurkishCorrector'un kararini HeliBoard'un oneri listesine uygular. */
@@ -28,20 +29,40 @@ object TurkishSuggestions {
             || facilitator.mainLocale.language != "tr") return hasAutoCorrection
         if (KeptWords.contains(typed)) return false
         val isName = typed.isNotEmpty() && typed[0].isUpperCase() && !composer.wasAutoCapitalized() && !composer.isAllUpperCase
-        val result = TurkishCorrector.correct(typed, isName) { facilitator.getWordFrequency(it) }
+        val seen = HashMap<String, Int>()
+        val lexicon = TurkishCorrector.Lexicon { seen.getOrPut(it) { facilitator.getWordFrequency(it) } }
+        val word = typed.lowercase(TurkishCorrector.TR)
+        val lettersOnly = word.all { it.isLetter() }
+        val doubtful = RedPen.doubtful(word)
+        if (doubtful != null && lexicon.frequency(word) != 255) { // "bende": seritte "ben de" cikar, bosluk yazilani birakir
+            put(suggestions, capitalize(doubtful), autoCorrect = false)
+            return false
+        }
+        val written = Settings.getValues().mWrittenStyle
+        if (lettersOnly && lexicon.frequency(word) != 255)
+            RedPen.rewrite(word, isName, written, lexicon)?.let { return put(suggestions, capitalize(it), autoCorrect = true) }
+        val result = TurkishCorrector.correct(typed, isName, lexicon)
+        if (lettersOnly && lexicon.frequency(word) != 255)
+            RedPen.looseParticle(word, isName, written, result, lexicon)?.let { return put(suggestions, capitalize(it), autoCorrect = true) }
         return when (result.action) {
             TurkishCorrector.Action.KEEP -> false
             TurkishCorrector.Action.REPLACE -> {
-                val word = capitalize(result.word)
-                if (word == typed) return false
-                suggestions.removeAll { it.mWord == word }
-                suggestions.add(0, SuggestedWordInfo(word, "", SuggestedWordInfo.MAX_SCORE,
-                    SuggestedWordInfo.KIND_CORRECTION or SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION,
-                    Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
-                true
+                val corrected = capitalize(result.word)
+                if (corrected == typed) return false
+                put(suggestions, corrected, autoCorrect = true)
             }
             else -> hasAutoCorrection
         }
+    }
+
+    /** Kelimeyi listenin basina koyar; kendiliginden yazilip yazilmayacagini dondurur. */
+    private fun put(suggestions: ArrayList<SuggestedWordInfo>, word: String, autoCorrect: Boolean): Boolean {
+        suggestions.removeAll { it.mWord == word }
+        val kind = SuggestedWordInfo.KIND_CORRECTION or
+            if (autoCorrect) SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION else 0
+        suggestions.add(0, SuggestedWordInfo(word, "", SuggestedWordInfo.MAX_SCORE, kind,
+            Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+        return autoCorrect
     }
 }
 

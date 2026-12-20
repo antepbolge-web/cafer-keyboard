@@ -18,7 +18,9 @@ class ShortcutToolbarTest {
     @Test fun shortcutsPinnedFirstByDefault() {
         val entries = defaultPinnedToolbarPref.split(Separators.ENTRY)
         assertEquals(ToolbarKey.SHORTCUTS.name + Separators.KV + "true", entries.first())
-        assertEquals(1, entries.count { it.endsWith(Separators.KV + "true") })
+        // ikincisi yazi dili (Aa): seritte yalniz acikken gorunur
+        assertEquals(listOf(ToolbarKey.SHORTCUTS, ToolbarKey.WRITTEN_STYLE).map { it.name + Separators.KV + "true" },
+            entries.filter { it.endsWith(Separators.KV + "true") })
         assertEquals(1, entries.count { it.startsWith(ToolbarKey.SHORTCUTS.name + Separators.KV) })
     }
 

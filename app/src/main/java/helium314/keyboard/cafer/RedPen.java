@@ -40,7 +40,10 @@ public final class RedPen {
             "banada", "bana da", "sanada", "sana da", "bizede", "bize de", "sizede", "size de", "onada", "ona da",
             "benide", "beni de", "senide", "seni de", "onuda", "onu da", "bunuda", "bunu da", "şunuda", "şunu da",
             "yinede", "yine de", "dahada", "daha da", "gerçektende", "gerçekten de", "okadar", "o kadar", "bukadar", "bu kadar",
-            "nekadar", "ne kadar", "demekki", "demek ki", "öyleki", "öyle ki", "değilki", "değil ki", "yeterki", "yeter ki",
+            "nekadar", "ne kadar", "demekki", "demek ki", "öyleki", "öyle ki", "değilki", "değil ki", "yeterki", "yeter ki");
+
+    /** Konusma dili; yalniz yazi diline cevrilirken. */
+    private static final Map<String, String> SPOKEN = map(
             "napıyorsun", "ne yapıyorsun", "napıyosun", "ne yapıyorsun", "napiyorsun", "ne yapıyorsun");
 
     /** Iki yazim da dogru olabilir: "bende kaldi" / "ben de geldim". */
@@ -158,23 +161,41 @@ public final class RedPen {
     /** Kucuk harfli kelimenin dogrusu, degismeyecekse null. */
     private static String fixWord(final String w, final boolean looksLikeName, final TurkishCorrector.Lexicon lexicon) {
         if (w.length() < 2) return null;
+        final String rewritten = rewrite(w, looksLikeName, true, lexicon);
+        if (rewritten != null) return rewritten;
+        final TurkishCorrector.Result result = TurkishCorrector.correct(w, looksLikeName, lexicon);
+        final String loose = looseParticle(w, looksLikeName, true, result, lexicon);
+        if (loose != null) return loose;
+        return result.action == TurkishCorrector.Action.REPLACE ? result.word : null;
+    }
+
+    // ---- yazarken de kullanilan kurallar (TurkishSuggestions) ----
+
+    /** "bende" gibi iki turlu de dogru olabilen kelimenin ayri yazimi, degilse null. */
+    static String doubtful(final String w) { return DOUBT.get(w); }
+
+    /**
+     * Kelime duzeltmesinden once bakilir: kesin ayri yazilanlar (yada, geliyormusun) ve istenirse yazi dili (yapıcam).
+     * @param spoken konusma dili yazi diline cevrilsin mi; kapaliyken "biliyomusun" yalniz ayrilir: "biliyo musun"
+     */
+    static String rewrite(final String w, final boolean looksLikeName, final boolean spoken, final TurkishCorrector.Lexicon lexicon) {
+        if (w.length() < 2) return null;
         final String split = SPLIT.get(w);
         if (split != null) return split;
-        if (!looksLikeName) {
+        if (spoken && SPOKEN.containsKey(w)) return SPOKEN.get(w);
+        if (looksLikeName) return null;
+        if (spoken) {
             final String written = writtenForm(w, lexicon);
             if (written != null) return written;
         }
-        final boolean mayJoin = !looksLikeName && lexicon.frequency(w) < 0;
-        if (mayJoin) {
-            final String particle = particle(w, true, lexicon);
-            if (particle != null) return particle;
-        }
-        final TurkishCorrector.Result result = TurkishCorrector.correct(w, looksLikeName, lexicon);
-        if (mayJoin && !sameLetters(result.word, w) && !TurkishCorrector.isKnown(w, lexicon)) { // arasindaki → arasındaki
-            final String particle = particle(w, false, lexicon);
-            if (particle != null) return particle;
-        }
-        return result.action == TurkishCorrector.Action.REPLACE ? result.word : null;
+        return lexicon.frequency(w) < 0 ? particle(w, true, spoken, lexicon) : null;
+    }
+
+    /** Kelime duzeltmesi daha iyi bir karsilik bulamadiysa (arasindaki → arasındaki) taninmayan kelimenin sonundaki mi/ki. */
+    static String looseParticle(final String w, final boolean looksLikeName, final boolean spoken,
+            final TurkishCorrector.Result result, final TurkishCorrector.Lexicon lexicon) {
+        if (looksLikeName || lexicon.frequency(w) >= 0 || sameLetters(result.word, w) || TurkishCorrector.isKnown(w, lexicon)) return null;
+        return particle(w, false, spoken, lexicon);
     }
 
     // ---- konusma dili -> yazi dili ----
@@ -242,17 +263,17 @@ public final class RedPen {
     }
 
     /** @param onlySure yalniz kesin olanlar: bitmis fiilden sonra ya da kisi ekli soru (gelirmisin); evimi, sendeki kalir */
-    private static String particle(final String w, final boolean onlySure, final TurkishCorrector.Lexicon lexicon) {
+    private static String particle(final String w, final boolean onlySure, final boolean spoken, final TurkishCorrector.Lexicon lexicon) {
         for (int cut = w.length() - 2; cut >= 3; cut--) {
             if (w.charAt(cut) != 'm' || !QUESTION.matcher(w.substring(cut)).matches()) continue;
-            final String left = left(w.substring(0, cut), lexicon);
+            final String left = left(w.substring(0, cut), spoken, lexicon);
             if (left != null && (!onlySure || w.startsWith("s", cut + 2) || isFinite(left, lexicon))) return left + " " + harmonize(w.substring(cut), left);
         }
         final int cut = w.length() - 2;
         if (cut < 4) return null;
         final String tail = w.substring(cut);
         if (tail.equals("ki") || tail.equals("de") || tail.equals("da")) {
-            final String left = left(w.substring(0, cut), lexicon);
+            final String left = left(w.substring(0, cut), spoken, lexicon);
             // "-de" yalniz bitmis fiilden sonra kesin ayridir (geldide); isimde bulunma eki olabilir
             if (left != null && (tail.equals("ki") && !onlySure
                     || isFinite(left, lexicon) && (tail.equals("ki") || !left.endsWith("m") || left.endsWith("yorum"))))
@@ -262,9 +283,9 @@ public final class RedPen {
     }
 
     /** Parcacigin solunda kalan kelimenin dogrusu; taninan bir kelime degilse null. */
-    private static String left(final String word, final TurkishCorrector.Lexicon lexicon) {
+    private static String left(final String word, final boolean spoken, final TurkishCorrector.Lexicon lexicon) {
         final String written = writtenForm(word, lexicon);
-        if (written != null) return written;
+        if (written != null) return spoken ? written : word;
         final int f = lexicon.frequency(word);
         if (f >= (word.length() == 3 ? 110 : 75) || word.length() > 3 && f < 0 && TurkishCorrector.isKnown(word, lexicon)) return word;
         final String variant = TurkishCorrector.correct(word, false, lexicon).word;

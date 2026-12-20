@@ -162,6 +162,7 @@ public class SettingsValues {
     // From the input box
     @NonNull
     public final InputAttributes mInputAttributes;
+    public final boolean mWrittenStyle; // Keyboard (Cafer): yazi dili (Aa)
 
     // Deduced settings
     public final boolean mSuggestionStripHiddenPerUserSettings;
@@ -225,6 +226,7 @@ public class SettingsValues {
         mAutoCorrectEnabled = mAutoCorrectionEnabledPerUserSettings
                 && (mInputAttributes.mInputTypeShouldAutoCorrect || prefs.getBoolean(Settings.PREF_MORE_AUTO_CORRECTION, Defaults.PREF_MORE_AUTO_CORRECTION))
                 && (mUrlDetectionEnabled || !InputTypeUtils.isUriOrEmailType(mInputAttributes.mInputType));
+        mWrittenStyle = helium314.keyboard.cafer.WrittenStyle.read(prefs); // Keyboard (Cafer)
         mCenterSuggestionTextToEnter = prefs.getBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, Defaults.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER);
         float autoCorrectConfidence = prefs.getFloat(Settings.PREF_AUTO_CORRECT_CONFIDENCE, Defaults.PREF_AUTO_CORRECT_CONFIDENCE);
         // confidence -> threshold and score limit are just some formulas that give something similar to the old values, so that confidence can be in a nice 0-1 range
