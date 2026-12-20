@@ -381,6 +381,16 @@
         android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:farsi|SYMBOLS:symbols_arabic,NoShiftKey,EmojiCapable"
         android:isAsciiCapable="false"
     />
+    <!-- Keyboard (Cafer): Osmanlica -->
+    <subtype android:icon="@drawable/ic_ime_switcher"
+        android:label="@string/subtype_generic"
+        android:subtypeId="0x0cafe0a1"
+        android:imeSubtypeLocale="ota"
+        android:languageTag="ota"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:ottoman|SYMBOLS:symbols_arabic,NoShiftKey,EmojiCapable"
+        android:isAsciiCapable="false"
+    />
     <subtype android:icon="@drawable/ic_ime_switcher"
         android:label="@string/subtype_generic"
         android:subtypeId="0x31cecda3"

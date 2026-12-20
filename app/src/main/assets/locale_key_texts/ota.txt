@@ -1,0 +1,21 @@
+[popup_keys]
+ه ﻫ|ه‍ ة
+ی ئ ي ى
+ا !fixedColumnOrder!5 آ ء أ إ ٱ
+ت ة
+ك ک ڭ
+گ ڭ
+و ؤ
+ل ﻻ|لا
+punctuation !fixedColumnOrder!7 ّ◌|ّ ْ◌|ْ َ◌|َ ِ◌|ِ ُ◌|ُ ٍ◌|ٍ ً◌|ً ٌ◌|ٌ ٰ◌|ٰ ـــ|ـ
+« „ “ ”
+» ‚ ‘ ’ ‹ ›
+
+[labels]
+alphabet: ا‌ب‌پ
+symbol: ١٢٣؟
+comma: ،
+question: ؟
+
+[number_row]
+١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ٠

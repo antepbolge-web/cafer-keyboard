@@ -40,7 +40,7 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
         else -> false
     }
     val labelFlags = when (locale.language) { // todo: move to the info file
-        "hy", "ar", "be", "fa", "hi", "lo", "mr", "ne", "th", "ur" -> Key.LABEL_FLAGS_FONT_NORMAL
+        "hy", "ar", "be", "fa", "ota", "hi", "lo", "mr", "ne", "th", "ur" -> Key.LABEL_FLAGS_FONT_NORMAL
         "km", "ml", "si", "ta", "te" -> Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_AUTO_X_SCALE
         "kn" -> Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_AUTO_X_SCALE or Key.LABEL_FLAGS_FOLLOW_KEY_LETTER_RATIO
         "mns" -> Key.LABEL_FLAGS_FOLLOW_KEY_LETTER_RATIO

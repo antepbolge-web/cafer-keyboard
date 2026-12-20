@@ -154,7 +154,7 @@ object KeyLabel {
     //  but it has been like this "forever" and actually seems to make sense
     private fun getPeriodLabel(params: KeyboardParams): String {
         if (params.mId.element.isNumberLayout) return "."
-        if (params.mId.element.isAlphabet || params.mId.locale.language == "ar" || params.mId.locale.language == "fa")
+        if (params.mId.element.isAlphabet || params.mId.locale.language == "ar" || params.mId.locale.language == "fa" || params.mId.locale.language == "ota")
             return params.mLocaleKeyboardInfos.labelPeriod
         return "."
     }
