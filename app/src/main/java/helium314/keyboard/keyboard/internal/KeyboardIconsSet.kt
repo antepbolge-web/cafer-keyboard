@@ -162,6 +162,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.WRITTEN_STYLE -> R.drawable.ic_written_style
                     ToolbarKey.PROMPTS -> R.drawable.ic_prompts
                     ToolbarKey.APP_RULES -> R.drawable.ic_app_rules
+                    ToolbarKey.STYLE_LEARN -> R.drawable.ic_style_learn
                 })
             }
         } }
@@ -231,6 +232,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.WRITTEN_STYLE -> R.drawable.ic_written_style
                     ToolbarKey.PROMPTS -> R.drawable.ic_prompts
                     ToolbarKey.APP_RULES -> R.drawable.ic_app_rules
+                    ToolbarKey.STYLE_LEARN -> R.drawable.ic_style_learn
                 })
             }
         } }
@@ -300,6 +302,7 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.WRITTEN_STYLE -> R.drawable.ic_written_style
                     ToolbarKey.PROMPTS -> R.drawable.ic_prompts
                     ToolbarKey.APP_RULES -> R.drawable.ic_app_rules
+                    ToolbarKey.STYLE_LEARN -> R.drawable.ic_style_learn
                 })
             }
         } }

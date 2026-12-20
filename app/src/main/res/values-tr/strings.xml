@@ -175,6 +175,7 @@
     <string name="written_style" tools:keep="@string/written_style">Yazı dili (yapıcam → yapacağım)</string>
     <string name="prompts" tools:keep="@string/prompts">Promptlar</string>
     <string name="app_rules" tools:keep="@string/app_rules">Uygulamaya göre klavye</string>
+    <string name="style_learn" tools:keep="@string/style_learn">Üslubumdan öğren</string>
     <string name="clear_clipboard" tools:keep="@string/clear_clipboard">Panoyu temizle</string>
     <string name="layout_functional_keys" tools:keep="@string/layout_functional_keys">İşlevsel tuşlar</string>
     <string name="layout_functional_keys_symbols" tools:keep="@string/layout_functional_keys_symbols">İşlevsel tuşlar (Semboller)</string>

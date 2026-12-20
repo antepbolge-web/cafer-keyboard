@@ -824,6 +824,9 @@ public final class InputLogic {
             case KeyCode.APP_RULES: // Keyboard (Cafer)
                 KeyboardSwitcher.getInstance().toggleAppRulesPanel();
                 break;
+            case KeyCode.STYLE_LEARN: // Keyboard (Cafer)
+                KeyboardSwitcher.getInstance().toggleStylePanel();
+                break;
             case KeyCode.RED_PEN: // Keyboard (Cafer): yarim kalan kelime metne islensin, sonra panel metni okusun
                 if (mWordComposer.isComposingWord())
                     resetEntireInputState(mConnection.getExpectedSelectionStart(), mConnection.getExpectedSelectionEnd(), false);

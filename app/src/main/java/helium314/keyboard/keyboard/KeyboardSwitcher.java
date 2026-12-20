@@ -81,6 +81,7 @@ public final class KeyboardSwitcher {
     private helium314.keyboard.cafer.ShortcutAskView mShortcutAskView;
     private helium314.keyboard.cafer.CaferPanel mPromptPanelView;
     private helium314.keyboard.cafer.CaferPanel mAppRulesPanelView;
+    private helium314.keyboard.cafer.CaferPanel mStylePanelView;
     private TextView mFakeToastView;
     private ImageView mBackgroundGatheringIndicator;
     private LatinIME mLatinIME;
@@ -242,11 +243,13 @@ public final class KeyboardSwitcher {
         if (mRedPenPanelView != null) mRedPenPanelView.hide();
         if (mPromptPanelView != null) mPromptPanelView.hide();
         if (mAppRulesPanelView != null) mAppRulesPanelView.hide();
+        if (mStylePanelView != null) mStylePanelView.hide();
     }
 
     // Keyboard (Cafer): ✦ prompt paneli ve uygulamaya gore klavye
     public void togglePromptPanel() { togglePanel(mPromptPanelView); }
     public void toggleAppRulesPanel() { togglePanel(mAppRulesPanelView); }
+    public void toggleStylePanel() { togglePanel(mStylePanelView); }
 
     private void togglePanel(@Nullable final helium314.keyboard.cafer.CaferPanel panel) {
         if (panel == null) return;
@@ -620,6 +623,7 @@ public final class KeyboardSwitcher {
         mRedPenPanelView.setStrip(mCurrentInputView.findViewById(R.id.strip_container));
         mPromptPanelView = mCurrentInputView.findViewById(R.id.prompt_panel_view);
         mAppRulesPanelView = mCurrentInputView.findViewById(R.id.app_rules_panel_view);
+        mStylePanelView = mCurrentInputView.findViewById(R.id.style_panel_view);
         helium314.keyboard.cafer.ShortcutAskView.closeOpen();
         mShortcutAskView = new helium314.keyboard.cafer.ShortcutAskView(mCurrentInputView.getContext(),
                 mCurrentInputView.findViewById(R.id.strip_container));

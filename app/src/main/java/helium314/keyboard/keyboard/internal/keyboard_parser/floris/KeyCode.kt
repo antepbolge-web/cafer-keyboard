@@ -189,6 +189,7 @@ object KeyCode {
     const val WRITTEN_STYLE =             -10902 // Keyboard (Cafer): yazi dili acik/kapali
     const val PROMPTS =                   -10903 // Keyboard (Cafer): prompt paneli
     const val APP_RULES =                 -10904 // Keyboard (Cafer): uygulamaya gore klavye
+    const val STYLE_LEARN =               -10905 // Keyboard (Cafer): uslubunuzdan ogrenme
 
     // Valid in popups and for toolbar key long press only
     const val KEY_REPEAT =                -11000
@@ -216,7 +217,7 @@ object KeyCode {
         MEDIA_PREVIOUS, VOL_UP, VOL_DOWN, MUTE, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, BACK,
         TIMESTAMP, CTRL_LEFT, CTRL_RIGHT, ALT_LEFT, ALT_RIGHT, META_LEFT, META_RIGHT, SEND_INTENT_ONE, SEND_INTENT_TWO,
         SEND_INTENT_THREE, EMOJI_SEARCH, INLINE_EMOJI_SEARCH_DONE, META_LOCK,
-        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD, SHORTCUTS, RED_PEN, WRITTEN_STYLE, PROMPTS, APP_RULES,
+        BACKGROUND_GATHERING, BACKGROUND_GATHERING_TEMP_OFF, DPAD, SHORTCUTS, RED_PEN, WRITTEN_STYLE, PROMPTS, APP_RULES, STYLE_LEARN,
         -> this
 
         KEY_REPEAT if (longPress) -> this
