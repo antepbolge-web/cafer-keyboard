@@ -303,11 +303,14 @@ public final class InputLogic {
         }
         // Keyboard (Cafer): tarih onerisi yalniz son kelimenin degil, butun ifadenin ("haftaya salı") yerine gecer
         final int datePhrase = helium314.keyboard.cafer.DateOffers.lengthToReplace(suggestionInfo, mConnection.getTextBeforeCursor(40, 0));
-        if (datePhrase > 0) {
+        // Keyboard (Cafer): Ingilizce kelimenin Turkcesi, yazilan kelimenin yerine gecer; ogrenilmez
+        final String english = helium314.keyboard.cafer.EnglishOffers.replacedWord(suggestionInfo);
+        final int englishLength = english != null && mWordComposer.isComposingWord() && english.equals(mWordComposer.getTypedWord()) ? english.length() : 0;
+        if (datePhrase > 0 || englishLength > 0) {
             mConnection.beginBatchEdit();
             mConnection.finishComposingText();
             resetComposingState(true);
-            mConnection.deleteTextBeforeCursor(datePhrase);
+            mConnection.deleteTextBeforeCursor(datePhrase > 0 ? datePhrase : englishLength);
             mConnection.commitText(suggestionInfo.mWord, 1);
             mConnection.endBatchEdit();
             mSpaceState = SpaceState.PHANTOM;
@@ -2013,8 +2016,10 @@ public final class InputLogic {
 
     // Keyboard (Cafer): "haftaya salı" yazilirken tarihi serite ekler
     private SuggestedWords withDateOffer(final SuggestedWords suggestedWords) {
-        if (!mWordComposer.isComposingWord() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()
-                || !"tr".equals(mDictionaryFacilitator.getMainLocale().getLanguage())) return suggestedWords;
+        if (!mWordComposer.isComposingWord() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()) return suggestedWords;
+        if ("en".equals(mDictionaryFacilitator.getMainLocale().getLanguage())) // Keyboard (Cafer): Ingilizce yardimcisi
+            return helium314.keyboard.cafer.EnglishOffers.add(mLatinIME, suggestedWords, mWordComposer.getTypedWord(), mWordComposer.wasAutoCapitalized());
+        if (!"tr".equals(mDictionaryFacilitator.getMainLocale().getLanguage())) return suggestedWords;
         return helium314.keyboard.cafer.DateOffers.add(suggestedWords, mConnection.getTextBeforeCursor(40, 0));
     }
 
