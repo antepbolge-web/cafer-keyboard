@@ -1809,11 +1809,6 @@ public final class InputLogic {
             return;
         }
 
-        if (mRevertedWord != null && mJustRevertedACommit && !mWordComposer.isComposingWord()) { // Keyboard (Cafer)
-            mSuggestionStripViewAccessor.setSuggestions(helium314.keyboard.cafer.KeptWords.offer(mRevertedWord));
-            return;
-        }
-
         if (!mWordComposer.isComposingWord() && !settingsValues.mBigramPredictionEnabled) {
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             return;
@@ -1845,7 +1840,7 @@ public final class InputLogic {
             // Prefer clipboard suggestions (if available and setting is enabled) over beginning of sentence predictions.
             if (!(suggestedWords.mInputStyle == SuggestedWords.INPUT_STYLE_BEGINNING_OF_SENTENCE_PREDICTION
                     && mLatinIME.tryShowClipboardSuggestion())) {
-                mSuggestionStripViewAccessor.setSuggestions(suggestedWords);
+                mSuggestionStripViewAccessor.setSuggestions(withKeepOffer(suggestedWords));
             }
             if (!suggestedWords.isEmpty() && settingsValues.mSuggestionsEnabled && isInlineEmojiSearchAction()) {
                 mSuggestionStripViewAccessor.showSuggestionStrip();
@@ -1975,7 +1970,13 @@ public final class InputLogic {
 
     private void doShowSuggestionsAndClearAutoCorrectionIndicator(final SuggestedWords suggestedWords) {
         mIsAutoCorrectionIndicatorOn = false;
-        mLatinIME.mHandler.setSuggestions(suggestedWords);
+        mLatinIME.mHandler.setSuggestions(withKeepOffer(suggestedWords));
+    }
+
+    // Keyboard (Cafer): duzeltme geri alininca kelime hemen yeniden acilir (composing), oneri o kelime acikken eklenir
+    public SuggestedWords withKeepOffer(final SuggestedWords suggestedWords) {
+        if (mRevertedWord == null || !mRevertedWord.equals(mWordComposer.getTypedWord())) return suggestedWords;
+        return helium314.keyboard.cafer.KeptWords.withOffer(suggestedWords, mRevertedWord);
     }
 
     /**

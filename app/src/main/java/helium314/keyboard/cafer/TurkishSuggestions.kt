@@ -59,13 +59,18 @@ object KeptWords {
 
     @JvmStatic fun canOffer(word: String?) = word != null && word.length in 2..40 && word.all { it.isLetter() } && !contains(word)
 
-    /** Duzeltme geri alininca seritte gosterilecek tek oneri. */
-    @JvmStatic fun offer(word: String): SuggestedWords {
-        val info = SuggestedWordInfo(MARK + word, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_HARDCODED,
-            Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
-        return SuggestedWords(arrayListOf(info), null, null, false, false, false,
-            SuggestedWords.INPUT_STYLE_NONE, SuggestedWords.NOT_A_SEQUENCE_NUMBER)
+    /** Duzeltme geri alininca seridin ortasina (yazilan kelimeden hemen sonra) kilit onerisini ekler. */
+    @JvmStatic fun withOffer(words: SuggestedWords, word: String): SuggestedWords {
+        val list = ArrayList<SuggestedWordInfo>()
+        for (i in 0 until words.size()) list.add(words.getInfo(i))
+        list.add(minOf(1, list.size), offer(word))
+        return SuggestedWords(list, words.mRawSuggestions, words.mTypedWordInfo, words.mTypedWordValid, false,
+            words.mIsObsoleteSuggestions, words.mInputStyle, words.mSequenceNumber)
     }
+
+    @JvmStatic fun offer(word: String) =
+        SuggestedWordInfo(MARK + word, "", SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_HARDCODED,
+            Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
 
     /** Dokunulan oneri bir kilit onerisiyse kelimesi, degilse null. */
     @JvmStatic fun offeredWord(info: SuggestedWordInfo): String? =
