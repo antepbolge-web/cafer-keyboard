@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keyboard (Cafer): simge paketindeki (iOS tarzi) klavye resmi, uyarlanabilir simgenin on katmani. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_simge_paket"
+    android:inset="13%"/>
