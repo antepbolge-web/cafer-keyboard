@@ -181,10 +181,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             if (pinnedKeyInToolbar != null && Settings.getValues().mQuickPinToolbarKeys)
                 pinnedKeyInToolbar.background = enabledToolKeyBackground
         }
-        toolbarContainer.doOnNextLayout {
-            // set min with of the toolbar so the weight of the toolbar keys actually does something
-            // todo: results in requestLayout() improperly called by android.widget.LinearLayout during layout: running second layout pass
-            toolbar.minimumWidth = toolbarContainer.width
+        // set min with of the toolbar so the weight of the toolbar keys actually does something
+        // Keyboard (Cafer): kapatma dugmesi sonradan gorununce yer daralir, bu yuzden her genislik degisiminde
+        toolbarContainer.addOnLayoutChangeListener { view, left, _, right, _, _, _, _, _ ->
+            val width = right - left
+            if (width > 0 && toolbar.minimumWidth != width) view.post { toolbar.minimumWidth = width }
         }
 
         updateKeys()
