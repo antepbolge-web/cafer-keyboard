@@ -638,7 +638,13 @@ public final class KeyboardSwitcher {
                 mCurrentInputView.findViewById(R.id.strip_container));
         mClipSearchView = new helium314.keyboard.cafer.ClipSearchView(mCurrentInputView.getContext(),
                 mCurrentInputView.findViewById(R.id.strip_container),
-                text -> { mLatinIME.mKeyboardActionListener.onTextInput(text); return kotlin.Unit.INSTANCE; });
+                (text, shortcut) -> {
+                    final String filled = shortcut == null ? text : helium314.keyboard.cafer.ShortcutExpander.fillNow(mLatinIME, text);
+                    if (shortcut != null && helium314.keyboard.cafer.QuestionForm.hasQuestions(filled) && canAskShortcut())
+                        askShortcut(shortcut, filled, answered -> mLatinIME.getInputLogic().fillShortcut("", answered));
+                    else mLatinIME.mKeyboardActionListener.onTextInput(filled);
+                    return kotlin.Unit.INSTANCE;
+                });
         mShortcutPanelView.setOnAsk((name, text) -> {
             askShortcut(name, text, filled -> mLatinIME.getInputLogic().fillShortcut("", filled));
             return kotlin.Unit.INSTANCE;

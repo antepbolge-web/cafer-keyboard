@@ -23,7 +23,7 @@ class PromptPanelView @JvmOverloads constructor(context: Context, attrs: Attribu
     }
 
     private fun write(prompt: Prompt) {
-        val text = ShortcutExpander.fillVariables(prompt.metin, java.util.Date())
+        val text = ShortcutExpander.fillNow(context, prompt.metin)
         val latinIme = ime ?: return
         val switcher = KeyboardSwitcher.getInstance()
         close()

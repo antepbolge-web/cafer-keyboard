@@ -1237,7 +1237,12 @@ public final class InputLogic {
         if (shortcutExpansion != null) {
             final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                     : StringUtils.newSingleCodePointString(codePoint);
-            commitChosenWord(settingsValues, shortcutExpansion, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
+            mSkipLearning = helium314.keyboard.cafer.ShortcutExpander.getLastUsedClip(); // %pano% metni ogrenilmez
+            try {
+                commitChosenWord(settingsValues, shortcutExpansion, LastComposedWord.COMMIT_TYPE_DECIDED_WORD, separator);
+            } finally {
+                mSkipLearning = false;
+            }
             inputTransaction.setDidAutoCorrect();
         } else if (mWordComposer.isComposingWord()) {
             if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
@@ -1789,6 +1794,7 @@ public final class InputLogic {
 
     private void performAdditionToUserHistoryDictionary(final SettingsValues settingsValues,
             final String suggestion, @NonNull final NgramContext ngramContext) {
+        if (mSkipLearning) return; // Keyboard (Cafer): %pano% metni
         // For addition to user history we want suggestions (even if just for autocorrect) or a gestured word.
         // That's to avoid unintended additions in some sensitive fields, or fields that
         // expect to receive non-words.
@@ -2038,6 +2044,8 @@ public final class InputLogic {
         mSpaceState = SpaceState.NONE;
         mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
     }
+
+    private boolean mSkipLearning = false; // Keyboard (Cafer): commitChosenWord ogrenmesin
 
     // Keyboard (Cafer): Kirmizi Kalem'in sonucu; metin bu arada degistiyse hicbir sey yazmaz, false doner
     public boolean replaceChecked(final helium314.keyboard.cafer.CheckedText source, final String text) {

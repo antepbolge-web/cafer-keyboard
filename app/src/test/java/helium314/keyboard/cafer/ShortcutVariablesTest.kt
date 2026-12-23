@@ -15,5 +15,10 @@ class ShortcutVariablesTest {
         "Tutanak 05.03.2026 günü saat 09:07'de düzenlenmiştir.",
         ShortcutExpander.fillVariables("Tutanak %tarih% günü saat %saat%'de düzenlenmiştir.", now))
     @Test fun plainTextUnchanged() = assertEquals("Selamünaleyküm", ShortcutExpander.fillVariables("Selamünaleyküm", now))
+    @Test fun clip() = assertEquals("Bak: https://ornek.com (05.03.2026)",
+        ShortcutExpander.fillVariables("Bak: %pano% (%tarih%)", now) { "https://ornek.com" })
+    @Test fun clipContentIsNotFilledAgain() = assertEquals("%tarih% %pano%", ShortcutExpander.fillVariables("%pano%", now) { "%tarih% %pano%" })
+    @Test fun emptyClipLeavesNothing() = assertEquals("Bak: ", ShortcutExpander.fillVariables("Bak: %pano%", now))
+    @Test fun clipIsReadOnlyWhenAsked() = assertEquals("05.03.2026", ShortcutExpander.fillVariables("%tarih%", now) { error("pano okunmamali") })
     @Test fun unknownVariableUnchanged() = assertEquals("%yil%", ShortcutExpander.fillVariables("%yil%", now))
 }

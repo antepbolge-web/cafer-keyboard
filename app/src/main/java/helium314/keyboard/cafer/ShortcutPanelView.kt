@@ -89,7 +89,7 @@ class ShortcutPanelView @JvmOverloads constructor(context: Context, attrs: Attri
             setOnClickListener { ShortcutStore.delete(context, s); reload() }
         })
         setOnClickListener {
-            val filled = ShortcutExpander.fillVariables(s.text, java.util.Date())
+            val filled = ShortcutExpander.fillNow(context, s.text)
             onClose?.run()
             val ask = onAsk
             if (ask != null && QuestionForm.hasQuestions(filled)) ask(s.shortcut, filled) else listener?.onTextInput(filled)

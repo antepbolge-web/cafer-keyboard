@@ -73,16 +73,16 @@ abstract class CaferPanel(context: Context, attrs: AttributeSet?) : LinearLayout
             setPadding(dp(12), dp(10), dp(8), dp(10))
             background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0xD9FFFFFF.toInt()) }
             addView(text(17f, bold = nameIsAccent).apply {
-                text = name; setTextColor(if (nameIsAccent) ACCENT else INK); maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(150)
+                text = name; setTextColor(if (nameIsAccent) TahoeColors.LINK else INK); maxLines = 1; ellipsize = TextUtils.TruncateAt.END; maxWidth = dp(150)
             })
             addView(text(16f).apply {
                 text = detail
-                setTextColor(if (nameIsAccent) INK else ACCENT)
+                setTextColor(if (nameIsAccent) INK else TahoeColors.LINK)
                 gravity = if (nameIsAccent) Gravity.START else Gravity.END
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
             addView(text(20f).apply {
-                text = "✕"; setTextColor(0xFFFF3B30.toInt()); setPadding(dp(14), 0, dp(6), 0)
+                text = "✕"; setTextColor(TahoeColors.DELETE); setPadding(dp(14), 0, dp(6), 0)
                 contentDescription = "Sil"
                 setOnClickListener { onDelete() }
             })

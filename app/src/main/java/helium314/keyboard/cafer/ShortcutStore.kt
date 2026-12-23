@@ -80,24 +80,45 @@ object ShortcutStore {
 
 /** Bosluk/noktalama basilinca yazilan sozcugun kisayol karsiligini bulur. */
 object ShortcutExpander {
+    private const val MAX_CLIP = 20_000
+
+    /** Son acilan kisayola panodan metin girdi mi; girdiyse klavye o metni ogrenmez (sifre olabilir). */
+    @JvmStatic @Volatile var lastUsedClip = false
+        private set
+
     /** Testler icin: dolu ise ShortcutStore yerine bu tablo kullanilir. */
     @JvmStatic var testShortcuts: Map<String, String>? = null
 
     @JvmStatic
     fun expansionFor(ctx: Context, typed: String, locale: Locale?): String? {
+        lastUsedClip = false
         val table = testShortcuts
         return expansionFor(typed, locale ?: Locale.getDefault()) { key ->
             if (table != null) table[key] else ShortcutStore.lookup(ctx, key)
-        }?.let { fillVariables(it, java.util.Date()) }
+        }?.let { lastUsedClip = CLIP in it; fillNow(ctx, it) }
     }
 
-    /** Metindeki %tarih% (11.12.2026) ve %saat% (20:15) yerine o anki tarih ve saat yazilir. */
-    fun fillVariables(text: String, now: java.util.Date): String {
+    /** Degiskenler su anki tarih, saat ve panodaki metinle dolar. */
+    @JvmStatic
+    fun fillNow(ctx: Context, text: String): String = fillVariables(text, java.util.Date()) { clipText(ctx) }
+
+    private fun clipText(ctx: Context): String = try {
+        val manager = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        manager.primaryClip?.takeIf { it.itemCount > 0 && it.description?.hasMimeType("text/*") == true }
+            ?.getItemAt(0)?.coerceToText(ctx)?.toString()?.take(MAX_CLIP) ?: ""
+    } catch (_: Exception) { "" } // pano okunamazsa kisayol yine acilsin
+
+    /** Metindeki %tarih% (11.12.2026) ve %saat% (20:15) yerine o anki tarih ve saat, %pano% yerine son kopyalanan
+     *  metin yazilir (fikir: LeanType, GPL-3.0; kod bizim). Pano en son girer: icindeki %tarih% degismez. */
+    fun fillVariables(text: String, now: java.util.Date, clip: () -> String = { "" }): String {
         if ('%' !in text) return text
         return text
             .replace("%tarih%", java.text.SimpleDateFormat("dd.MM.yyyy", Locale.ROOT).format(now))
             .replace("%saat%", java.text.SimpleDateFormat("HH:mm", Locale.ROOT).format(now))
+            .let { if (CLIP in it) it.replace(CLIP, clip()) else it }
     }
+
+    private const val CLIP = "%pano%"
 
     /** Once birebir; olmazsa kucuk harfle arar ve yazilanin ilk harfi buyukse sonucun ilk harfini buyutur. */
     fun expansionFor(typed: String, locale: Locale, lookup: (String) -> String?): String? {

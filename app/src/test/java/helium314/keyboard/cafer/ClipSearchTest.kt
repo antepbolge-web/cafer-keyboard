@@ -34,5 +34,18 @@ class ClipSearchTest {
         assertEquals(emptyList(), ClipSearch.find("herhangi", "  "))
     }
 
+    @Test fun shortcutsFoundByTextOrName() {
+        val all = listOf(Shortcut("bas", "Masada hesap"), Shortcut("sal", "Salı günü"), Shortcut("sa", "Selamün aleyküm"), Shortcut("adr", "Örnek Mah."))
+        assertEquals(listOf("sa", "sal", "bas"), ClipSearch.shortcuts(all, "sa").map { it.first.shortcut })
+        assertEquals(listOf("adr"), ClipSearch.shortcuts(all, "ornek").map { it.first.shortcut })
+        assertEquals(all, ClipSearch.shortcuts(all, "").map { it.first })
+        assertEquals(emptyList(), ClipSearch.shortcuts(all, "yok"))
+    }
+
+    @Test fun shortcutNameIsNotMarkedInText() {
+        assertEquals(emptyList(), ClipSearch.findShortcut(Shortcut("adr", "Örnek Mah."), "adr"))
+        assertEquals(listOf(0..4), ClipSearch.findShortcut(Shortcut("adr", "Örnek Mah."), "ornek"))
+    }
+
     @Test fun foldKeepsLength() = listOf("İIıi", "ÇĞÖŞÜ âîû", "😀 Örnek").forEach { assertEquals(it.length, ClipSearch.fold(it).length) }
 }

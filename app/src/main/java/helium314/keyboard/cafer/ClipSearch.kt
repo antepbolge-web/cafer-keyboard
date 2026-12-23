@@ -23,6 +23,21 @@ object ClipSearch {
         return words.map { findWord(folded, it) ?: return null }
     }
 
+    /** Kisayolun metninde ya da adinda arar; vurgu yalniz metindedir. */
+    fun findShortcut(s: Shortcut, query: String): List<IntRange>? {
+        val text = s.text.take(MAX_LENGTH - 100)
+        return find(text + "\n" + s.shortcut, query)?.filter { it.last < text.length }
+    }
+
+    /** Eslesen kisayollar: once adi tam ayni, sonra adi oyle baslayan, sonra digerleri. */
+    fun shortcuts(all: List<Shortcut>, query: String): List<Pair<Shortcut, List<IntRange>>> {
+        val q = fold(query.trim())
+        return all.mapNotNull { s -> findShortcut(s, query)?.let { s to it } }.sortedBy { (s, _) ->
+            val name = fold(s.shortcut)
+            if (q.isEmpty()) 0 else if (name == q) 0 else if (name.startsWith(q)) 1 else 2
+        }
+    }
+
     private fun findWord(folded: String, word: String): IntRange? {
         val at = folded.indexOf(word)
         if (at >= 0) return at until at + word.length
