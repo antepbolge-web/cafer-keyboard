@@ -312,7 +312,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         super.onVisibilityChanged(view, visibility)
         // workaround for a bug with inline suggestions views that just keep showing up otherwise, https://github.com/HeliBorg/HeliBoard/pull/386
         if (view === this)
-            suggestionsStrip.visibility = visibility
+            // Keyboard (Cafer): arac cubugu acikken oneriler kapali kalsin; yoksa emoji ya da panodan donunce ikisi yari yariya gorunuyor
+            suggestionsStrip.visibility = if (toolbarContainer.isVisible) GONE else visibility
     }
 
     override fun onDetachedFromWindow() {
