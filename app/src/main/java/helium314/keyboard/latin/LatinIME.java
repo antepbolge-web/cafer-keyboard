@@ -775,6 +775,7 @@ public class LatinIME extends InputMethodService implements
         mInputView = view;
         mInsetsUpdater = ViewOutlineProviderUtilsKt.setInsetsOutlineProvider(view);
         KtxKt.updateSoftInputWindowLayoutParameters(this, mInputView);
+        helium314.keyboard.cafer.BottomStrip.attach(this, view); // Keyboard (Cafer)
         updateSuggestionStripView(view);
     }
 
@@ -1027,6 +1028,7 @@ public class LatinIME extends InputMethodService implements
             if (mInputView != null && Settings.getValues().mIsFloatingKeyboard)
                 FloatingKeyboardUtils.setFloating(mInputView);
             setNavigationBarColor();
+            helium314.keyboard.cafer.BottomStrip.request(this); // Keyboard (Cafer)
             workaroundForHuaweiStatusBarIssue();
         }
     }
@@ -1220,7 +1222,8 @@ public class LatinIME extends InputMethodService implements
             return;
         }
         final int stripHeight = mKeyboardSwitcher.isShowingStripContainer() ? mKeyboardSwitcher.getStripContainer().getHeight() : 0;
-        int visibleTopY = inputHeight - visibleKeyboardView.getHeight() - stripHeight;
+        int visibleTopY = inputHeight - visibleKeyboardView.getHeight() - stripHeight
+                - helium314.keyboard.cafer.BottomStrip.paddingOf(mInputView); // Keyboard (Cafer)
         if (Settings.getValues().mIsFloatingKeyboard)
             visibleTopY = getResources().getDisplayMetrics().heightPixels;
 

@@ -125,6 +125,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val enabledToolKeyBackground = GradientDrawable()
     private var direction = 1 // 1 if LTR, -1 if RTL
 
+    // Keyboard (Cafer): sistemin alt seridi gizliyken klavyeyi kapatan dugme (BottomStrip gosterir)
+    private val hideKeyboardKey: ImageButton = findViewById(R.id.hide_keyboard_key)
+
     // Keyboard (Cafer): init updateKeys cagirir, bu yuzden init blogundan once durmali
     private var appKey: ToolbarKey? = null
     private val appKeyCopies = mutableListOf<View>()
@@ -145,6 +148,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setBackground(toolbarExpandKey, ColorType.STRIP_BACKGROUND) // necessary because background is re-used for defaultToolbarBackground
         colors.setColor(toolbarExpandKey, ColorType.TOOL_BAR_EXPAND_KEY)
         colors.setColor(toolbarExpandKey.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
+
+        // Keyboard (Cafer)
+        colors.setColor(hideKeyboardKey, ColorType.TOOL_BAR_KEY)
+        colors.setBackground(hideKeyboardKey, ColorType.STRIP_BACKGROUND)
+        hideKeyboardKey.setOnClickListener(this)
 
         // background indicator for pinned keys
         val color = colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000 // ignore alpha (in Java this is more readable 0xFF000000)
@@ -338,6 +346,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             return
         }
         AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
+        if (view === hideKeyboardKey) { // Keyboard (Cafer)
+            listener.onCodeInput(KeyCode.IME_HIDE_UI, Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, false)
+            return
+        }
         if (view === toolbarExpandKey) {
             setToolbarVisibility(toolbarContainer.visibility != VISIBLE)
         }

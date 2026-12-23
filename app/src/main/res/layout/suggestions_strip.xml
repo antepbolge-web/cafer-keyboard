@@ -29,8 +29,9 @@
             android:contentDescription="@string/more_keys_strip_description" />
         <HorizontalScrollView
             android:id="@+id/toolbar_container"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:scrollbarThumbHorizontal="@color/toolbar_scrollbar"
             android:visibility="gone">
             <LinearLayout
@@ -63,5 +64,16 @@
             android:minWidth="0dp"
             style="?attr/suggestionWordStyle">
         </LinearLayout>
+        <!-- Keyboard (Cafer): sistemin alt seridindeki kapatma okunun yerine -->
+        <ImageButton
+            android:id="@+id/hide_keyboard_key"
+            android:layout_width="@dimen/config_suggestions_strip_edge_key_width"
+            android:layout_height="match_parent"
+            android:layout_weight="0"
+            android:scaleType="center"
+            android:src="@drawable/ic_hide_keyboard"
+            android:visibility="gone"
+            style="?attr/suggestionWordStyle"
+            android:contentDescription="@string/hide_keyboard" />
     </LinearLayout>
 </merge>

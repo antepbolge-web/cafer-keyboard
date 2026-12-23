@@ -812,6 +812,7 @@ public final class KeyboardSwitcher {
                 SettingsKt.setFloatingKeyboardEnabled(mThemeContext, enabled);
             if (enabled) FloatingKeyboardUtils.setFloating(mCurrentInputView);
             else FloatingKeyboardUtils.disableFloating(mCurrentInputView);
+            helium314.keyboard.cafer.BottomStrip.request(mLatinIME); // Keyboard (Cafer)
             setBackgroundGatheringIndicatorPosition();
         }
 
