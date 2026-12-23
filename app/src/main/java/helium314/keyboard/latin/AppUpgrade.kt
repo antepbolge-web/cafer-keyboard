@@ -89,6 +89,8 @@ private object AppUpgrade {
             prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
             return
         }
+        // Keyboard (Cafer): asagidaki kosullar HeliBoard surum kodlarina bakar
+        @Suppress("NAME_SHADOWING") val oldVersion = helium314.keyboard.cafer.heliboardVersion(oldVersion)
         // clear extracted dictionaries, in case updated version contains newer ones
         DictionaryInfoUtils.getCacheDirectories(context).forEach {
             for (file in it.listFiles()!!) {
