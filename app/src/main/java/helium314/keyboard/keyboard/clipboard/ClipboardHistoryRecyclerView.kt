@@ -23,14 +23,18 @@ class ClipboardHistoryRecyclerView @JvmOverloads constructor(
     private val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
         override fun onMove(recyclerView: RecyclerView, viewHolder: ViewHolder, target: ViewHolder) = false
         override fun getSwipeDirs(recyclerView: RecyclerView, viewHolder: ViewHolder): Int {
-            if (historyManager?.canRemove(viewHolder.absoluteAdapterPosition) == false)
+            if (historyManager?.canRemove(historyIndex(viewHolder)) == false)
                 return 0 // block swipe for pinned items
             return super.getSwipeDirs(recyclerView, viewHolder)
         }
         override fun onSwiped(viewHolder: ViewHolder, dir: Int) {
-            historyManager?.removeEntry(viewHolder.absoluteAdapterPosition)
+            historyManager?.removeEntry(historyIndex(viewHolder))
+            (adapter as? ClipboardAdapter)?.refilter() // Keyboard (Cafer)
             adapter?.notifyItemRemoved(viewHolder.absoluteAdapterPosition)
         }
+        // Keyboard (Cafer): suzgec acikken ekrandaki sira gecmistekiyle ayni degil; yoksa baska kayit siliniyordu
+        private fun historyIndex(viewHolder: ViewHolder) =
+            viewHolder.absoluteAdapterPosition.let { (adapter as? ClipboardAdapter)?.historyIndex(it) ?: it }
     }).attachToRecyclerView(this)
 
     private val adapterDataObserver: AdapterDataObserver = object : AdapterDataObserver() {

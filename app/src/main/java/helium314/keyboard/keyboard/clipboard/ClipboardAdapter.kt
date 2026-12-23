@@ -56,7 +56,10 @@ class ClipboardAdapter(
 
     val isFiltered get() = visible != null
 
-    private fun getItem(position: Int) = clipboardHistoryManager?.getHistoryEntry(visible?.getOrNull(position) ?: position)
+    /** Ekrandaki siranin pano gecmisindeki sirasi; suzgec acikken ikisi farklidir. */
+    fun historyIndex(position: Int) = visible?.getOrNull(position) ?: position
+
+    private fun getItem(position: Int) = clipboardHistoryManager?.getHistoryEntry(historyIndex(position))
 
     override fun getItemCount() = visible?.size ?: clipboardHistoryManager?.getHistorySize() ?: 0
 
