@@ -25,6 +25,7 @@ object ToolbarLook {
         ToolbarKey.APP_RULES to (0xFF15803D.toInt() to 0xFF5FD38A.toInt()),
         ToolbarKey.STYLE_LEARN to (0xFF0E7490.toInt() to 0xFF5CCBE3.toInt()),
         ToolbarKey.VOICE to (0xFFC2185B.toInt() to 0xFFFF8AB8.toInt()),
+        ToolbarKey.CLIPBOARD to (0xFF92400E.toInt() to 0xFFE0A97A.toInt()),
         ToolbarKey.PROMPTS to (0xFF4338CA.toInt() to 0xFFA5A8FF.toInt()),
     )
 

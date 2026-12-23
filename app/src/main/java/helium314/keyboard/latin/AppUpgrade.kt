@@ -84,7 +84,8 @@ private object AppUpgrade {
     fun onUpgrade(context: Context) {
         val prefs = context.prefs()
         // Keyboard (Cafer): asagidaki kosullar HeliBoard surum kodlarina bakar
-        val oldVersion = helium314.keyboard.cafer.heliboardVersion(prefs.getInt(Settings.PREF_VERSION_CODE, 0))
+        val storedVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
+        val oldVersion = helium314.keyboard.cafer.heliboardVersion(storedVersion)
         if (oldVersion == 0) {
             // fresh install -> no need to upgrade, as this does things like keeping old defaults which is on wanted on actual upgrade
             prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
@@ -710,6 +711,9 @@ private object AppUpgrade {
             }
         }
         upgradeToolbarPrefs(prefs)
+        prefs.getString(Settings.PREF_TOOLBAR_KEYS, null)?.let { // Keyboard (Cafer)
+            prefs.edit { putString(Settings.PREF_TOOLBAR_KEYS, helium314.keyboard.cafer.withClipboardKey(it, storedVersion)) }
+        }
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
     }

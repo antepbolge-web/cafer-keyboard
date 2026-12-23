@@ -40,6 +40,8 @@ import helium314.keyboard.keyboard.internal.LayoutDirective;
 import helium314.keyboard.keyboard.internal.ShiftMode;
 import helium314.keyboard.keyboard.internal.keyboard_parser.EmojiParserKt;
 import helium314.keyboard.latin.CapsMode;
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
+import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.InputView;
 import helium314.keyboard.latin.KeyboardWrapperView;
 import helium314.keyboard.latin.LatinIME;
@@ -79,6 +81,7 @@ public final class KeyboardSwitcher {
     private helium314.keyboard.cafer.ShortcutPanelView mShortcutPanelView;
     private helium314.keyboard.cafer.RedPenPanelView mRedPenPanelView;
     private helium314.keyboard.cafer.ShortcutAskView mShortcutAskView;
+    private helium314.keyboard.cafer.ClipSearchView mClipSearchView;
     private helium314.keyboard.cafer.CaferPanel mPromptPanelView;
     private helium314.keyboard.cafer.CaferPanel mAppRulesPanelView;
     private helium314.keyboard.cafer.CaferPanel mStylePanelView;
@@ -268,6 +271,12 @@ public final class KeyboardSwitcher {
     public void askShortcut(final String name, final String text, final androidx.core.util.Consumer<String> done) {
         hideShortcutPanel();
         mShortcutAskView.open(name, text, filled -> { done.accept(filled); return kotlin.Unit.INSTANCE; });
+    }
+
+    // Keyboard (Cafer): panodaki 🔍; harf tuslarina doner, arama kutusu tuslarin ustunde acilir
+    public void openClipSearch() {
+        mLatinIME.mKeyboardActionListener.onCodeInput(KeyCode.ALPHA, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false);
+        if (mClipSearchView != null && isShowingStripContainer()) mClipSearchView.open(mLatinIME.getClipboardHistoryManager());
     }
 
     // Keyboard (Cafer): ✎ Kirmizi Kalem, ayni yere acilir; basligi oneri seridini orter
@@ -624,9 +633,12 @@ public final class KeyboardSwitcher {
         mPromptPanelView = mCurrentInputView.findViewById(R.id.prompt_panel_view);
         mAppRulesPanelView = mCurrentInputView.findViewById(R.id.app_rules_panel_view);
         mStylePanelView = mCurrentInputView.findViewById(R.id.style_panel_view);
-        helium314.keyboard.cafer.ShortcutAskView.closeOpen();
+        helium314.keyboard.cafer.TypingPanels.closeOpen();
         mShortcutAskView = new helium314.keyboard.cafer.ShortcutAskView(mCurrentInputView.getContext(),
                 mCurrentInputView.findViewById(R.id.strip_container));
+        mClipSearchView = new helium314.keyboard.cafer.ClipSearchView(mCurrentInputView.getContext(),
+                mCurrentInputView.findViewById(R.id.strip_container),
+                text -> { mLatinIME.mKeyboardActionListener.onTextInput(text); return kotlin.Unit.INSTANCE; });
         mShortcutPanelView.setOnAsk((name, text) -> {
             askShortcut(name, text, filled -> mLatinIME.getInputLogic().fillShortcut("", filled));
             return kotlin.Unit.INSTANCE;
@@ -713,7 +725,7 @@ public final class KeyboardSwitcher {
 
         @Override
         public void setEmojiKeyboard() {
-            helium314.keyboard.cafer.ShortcutAskView.closeOpen(); // Keyboard (Cafer)
+            helium314.keyboard.cafer.TypingPanels.closeOpen(); // Keyboard (Cafer)
             if (DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard");
             }
@@ -735,7 +747,7 @@ public final class KeyboardSwitcher {
 
         @Override
         public void setClipboardKeyboard() {
-            helium314.keyboard.cafer.ShortcutAskView.closeOpen(); // Keyboard (Cafer)
+            helium314.keyboard.cafer.TypingPanels.closeOpen(); // Keyboard (Cafer)
             if (DEBUG_ACTION) {
                 Log.d(TAG, "setClipboardKeyboard");
             }
@@ -747,7 +759,7 @@ public final class KeyboardSwitcher {
             mEmojiTabStripView.setVisibility(View.GONE);
             mSuggestionStripView.setVisibility(View.GONE);
             mStripContainer.setVisibility(getSecondaryStripVisibility());
-            mClipboardStripScrollView.post(() -> mClipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT));
+            mClipboardStripScrollView.post(() -> helium314.keyboard.cafer.ClipFilterChips.scrollToSearch(mClipboardStripScrollView)); // Keyboard (Cafer): once 🔍 gorunsun
             mClipboardStripScrollView.setVisibility(View.VISIBLE);
             mEmojiPalettesView.setVisibility(View.GONE);
             mClipboardHistoryView.startClipboardHistory(mLatinIME.getClipboardHistoryManager(), mKeyboardView.getKeyVisualAttribute(),

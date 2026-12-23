@@ -165,7 +165,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     // Keyboard (Cafer): soran kalip acikken kaydirarak yazma ve kaydirarak silme uygulamadaki metne dokunmasin
-    private val asking get() = helium314.keyboard.cafer.ShortcutAskView.isOpen
+    private val asking get() = helium314.keyboard.cafer.TypingPanels.isOpen
 
     override fun onStartBatchInput() { if (!asking) latinIME.onStartBatchInput() }
 

@@ -28,7 +28,7 @@ import helium314.keyboard.latin.utils.prefs
  * Soran kalip paneli: oneri seridinin yerinde, tuslarin ustunde acilir. Acikken yazilan harfler uygulamaya degil
  * buradaki kutuya gider. Bitince [onDone] doldurulmus metni alir; kapatilirsa metne dokunulmaz.
  */
-class ShortcutAskView(context: Context, private val strip: ViewGroup) : LinearLayout(context) {
+class ShortcutAskView(context: Context, private val strip: ViewGroup) : LinearLayout(context), TypingPanel {
     private val title = label(18f).apply { typeface = Typeface.DEFAULT_BOLD }
     private val template = label(14f).apply { setTextColor(0xFF5B6270.toInt()); maxLines = 2; ellipsize = TextUtils.TruncateAt.END }
     private val input = label(19f).apply {
@@ -81,14 +81,14 @@ class ShortcutAskView(context: Context, private val strip: ViewGroup) : LinearLa
         val colors = Settings.getValues().mColors
         colors.setBackground(this, ColorType.STRIP_BACKGROUND)
         title.setTextColor(colors.get(ColorType.KEY_TEXT))
-        active = this
+        TypingPanels.opened(this)
         closedHeight = strip.layoutParams.height
         strip.addView(this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         render()
     }
 
-    fun close() {
-        if (active === this) active = null
+    override fun close() {
+        TypingPanels.closed(this)
         if (form == null) return
         form = null
         onDone = null
@@ -139,16 +139,21 @@ class ShortcutAskView(context: Context, private val strip: ViewGroup) : LinearLa
     }
 
     /** Uygulamaya gitmemesi gereken tusu alir. Klavyenin kendi tuslari (⇧, 123) da burada biter, duzeni KeyboardSwitcher degistirir. */
-    private fun take(event: Event): Boolean {
+    override fun take(event: Event): Boolean {
         val f = form ?: return false
         when {
             event.codePoint == Constants.CODE_ENTER -> advance()
             event.codePoint >= Constants.CODE_SPACE -> { f.append(String(Character.toChars(event.codePoint))); showInput() }
             event.keyCode == KeyCode.DELETE -> { f.delete(); showInput() }
-            event.keyCode in LAYOUT_KEYS -> {}
+            event.keyCode in TypingPanels.LAYOUT_KEYS -> {}
             else -> { close(); return false }
         }
         return true
+    }
+
+    override fun takeText(text: String) {
+        form?.append(text)
+        showInput()
     }
 
     private fun saved(question: String) =
@@ -176,17 +181,5 @@ class ShortcutAskView(context: Context, private val strip: ViewGroup) : LinearLa
     companion object {
         private const val ACCENT = 0xFF0A84FF.toInt()
         private const val PREF_PREFIX = "cafer_answers_"
-        private val LAYOUT_KEYS = intArrayOf(KeyCode.SHIFT, KeyCode.CAPS_LOCK, KeyCode.SYMBOL, KeyCode.ALPHA, KeyCode.SYMBOL_ALPHA, KeyCode.NUMPAD)
-        private var active: ShortcutAskView? = null
-
-        @JvmStatic val isOpen get() = active != null
-        @JvmStatic fun takes(event: Event) = active?.take(event) == true
-        @JvmStatic fun takesText(text: String): Boolean {
-            val view = active ?: return false
-            view.form?.append(text)
-            view.showInput()
-            return true
-        }
-        @JvmStatic fun closeOpen() { active?.close() }
     }
 }

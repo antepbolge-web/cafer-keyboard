@@ -108,8 +108,8 @@ class ClipboardHistoryView @JvmOverloads constructor(
             colors.setColor(it, ColorType.TOOL_BAR_KEY)
             colors.setBackground(it, ColorType.STRIP_BACKGROUND)
         }
-        // Keyboard (Cafer): pano suzgec dugmeleri (Tumu, 📌, IBAN, Telefon, Baglanti)
-        helium314.keyboard.cafer.ClipFilterChips.addTo(clipboardStrip, colors) { f ->
+        // Keyboard (Cafer): pano aramasi (🔍) ve suzgec dugmeleri (Tumu, 📌, IBAN, Telefon, Baglanti)
+        helium314.keyboard.cafer.ClipFilterChips.addTo(clipboardStrip, colors, { KeyboardSwitcher.getInstance().openClipSearch() }) { f ->
             clipboardAdapter.filter = f
             clipboardAdapter.notifyDataSetChanged()
             clipboardRecyclerView.scrollToPosition(0)

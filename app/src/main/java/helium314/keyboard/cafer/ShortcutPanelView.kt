@@ -77,14 +77,14 @@ class ShortcutPanelView @JvmOverloads constructor(context: Context, attrs: Attri
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(12), dp(10), dp(8), dp(10))
         background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(0xD9FFFFFF.toInt()) }
-        addView(text(17f, bold = true).apply { text = s.shortcut; setTextColor(ACCENT); minWidth = dp(64) })
+        addView(text(17f, bold = true).apply { text = s.shortcut; setTextColor(TahoeColors.LINK); minWidth = dp(64) })
         addView(text(17f).apply {
             text = s.text.replace('\n', ' ')
             setTextColor(0xFF222222.toInt())
             maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         addView(text(20f).apply {
-            text = "✕"; setTextColor(0xFFFF3B30.toInt()); setPadding(dp(14), 0, dp(6), 0)
+            text = "✕"; setTextColor(TahoeColors.DELETE); setPadding(dp(14), 0, dp(6), 0)
             contentDescription = "Sil"
             setOnClickListener { ShortcutStore.delete(context, s); reload() }
         })

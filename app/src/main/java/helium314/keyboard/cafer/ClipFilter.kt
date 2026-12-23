@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import helium314.keyboard.latin.common.ColorType
@@ -37,28 +38,38 @@ enum class ClipFilter(val label: String) {
 /** Pano seridine suzgec dugmelerini ekler; secilen dugme vurgu renginde. */
 object ClipFilterChips {
     private val chips = mutableListOf<TextView>()
+    private var search: TextView? = null
     var current = ClipFilter.ALL
         private set
 
-    fun addTo(strip: ViewGroup, colors: Colors, onChange: (ClipFilter) -> Unit) {
+    fun addTo(strip: ViewGroup, colors: Colors, onSearch: () -> Unit, onChange: (ClipFilter) -> Unit) {
         chips.clear()
         val ctx = strip.context
         val dp = ctx.resources.displayMetrics.density
+        fun chip(label: String, onClick: () -> Unit) = TextView(ctx).apply {
+            text = label
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (34 * dp).toInt())
+                .apply { setMargins((3 * dp).toInt(), 0, (3 * dp).toInt(), 0); gravity = Gravity.CENTER_VERTICAL }
+            setOnClickListener { onClick() }
+        }
+        search = chip("🔍", onSearch).apply {
+            contentDescription = "Panoda ara"
+            background = GradientDrawable().apply { cornerRadius = 17 * dp; setColor(colors.get(ColorType.KEY_BACKGROUND)) }
+        }.also { strip.addView(it) }
         ClipFilter.entries.forEach { f ->
-            val chip = TextView(ctx).apply {
-                text = f.label
-                tag = f
-                gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (34 * dp).toInt())
-                    .apply { setMargins((3 * dp).toInt(), 0, (3 * dp).toInt(), 0); gravity = Gravity.CENTER_VERTICAL }
-                setOnClickListener { select(f, colors); onChange(f) }
-            }
-            chips.add(chip)
-            strip.addView(chip)
+            val button = chip(f.label) { select(f, colors); onChange(f) }.apply { tag = f }
+            chips.add(button)
+            strip.addView(button)
         }
         select(ClipFilter.ALL, colors)
+    }
+
+    /** Seridin solunda kopyala/yapistir gibi araclar durur; acilista 🔍 en solda gorunsun. */
+    @JvmStatic fun scrollToSearch(scroll: HorizontalScrollView) {
+        search?.let { scroll.scrollTo((it.left - 3 * it.resources.displayMetrics.density).toInt(), 0) }
     }
 
     fun select(f: ClipFilter, colors: Colors) {

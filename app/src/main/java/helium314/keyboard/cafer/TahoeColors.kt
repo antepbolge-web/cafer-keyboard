@@ -7,6 +7,9 @@ package helium314.keyboard.cafer
  */
 object TahoeColors {
     const val ACCENT = 0xFF0A84FF.toInt()
+    /** Beyaz ustunde yazi: Android "yuksek karsitlikli yazi" acikken orta tonlari soldurur, bu yuzden koyu. */
+    const val LINK = 0xFF0B4FC4.toInt()
+    const val DELETE = 0xFFB3261E.toInt()
     const val BACKGROUND = 0xFFE4E8EF.toInt()
     const val KEY = 0xFFFFFFFF.toInt()
     const val FUNCTIONAL_KEY = 0xFFC4CAD6.toInt()

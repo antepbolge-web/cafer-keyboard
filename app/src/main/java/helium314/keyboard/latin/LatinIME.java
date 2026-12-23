@@ -1062,7 +1062,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void cleanupInternalStateForFinishInput() {
-        helium314.keyboard.cafer.ShortcutAskView.closeOpen(); // Keyboard (Cafer)
+        helium314.keyboard.cafer.TypingPanels.closeOpen(); // Keyboard (Cafer)
         // Remove pending messages related to update suggestions
         mHandler.cancelUpdateSuggestionStrip();
         // Should do the following in onFinishInputInternal but until JB MR2 it's not called :(
@@ -1435,7 +1435,7 @@ public class LatinIME extends InputMethodService implements
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
-        if (helium314.keyboard.cafer.ShortcutAskView.takes(event)) { // Keyboard (Cafer): soran kalip aciksa harf oraya gider
+        if (helium314.keyboard.cafer.TypingPanels.takes(event)) { // Keyboard (Cafer): soran kalip aciksa harf oraya gider
             mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
             return;
         }
@@ -1452,7 +1452,7 @@ public class LatinIME extends InputMethodService implements
 
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
-        if (helium314.keyboard.cafer.ShortcutAskView.takesText(rawText)) return; // Keyboard (Cafer)
+        if (helium314.keyboard.cafer.TypingPanels.takesText(rawText)) return; // Keyboard (Cafer)
         // TODO: have the keyboard pass the correct key code when we need it.
         Event event = Event.createSoftwareTextEvent(rawText, KeyCode.MULTIPLE_CODE_POINTS, null);
         InputTransaction completeInputTransaction = mInputLogic.onTextInput(mSettings.getCurrent(),
