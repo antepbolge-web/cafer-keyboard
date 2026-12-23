@@ -153,6 +153,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         colors.setColor(hideKeyboardKey, ColorType.TOOL_BAR_KEY)
         colors.setBackground(hideKeyboardKey, ColorType.STRIP_BACKGROUND)
         hideKeyboardKey.setOnClickListener(this)
+        helium314.keyboard.cafer.ToolbarLook.enlarge(hideKeyboardKey)
 
         // background indicator for pinned keys
         val color = colors.get(ColorType.TOOL_BAR_KEY_ENABLED_BACKGROUND) or -0x1000000 // ignore alpha (in Java this is more readable 0xFF000000)
@@ -582,6 +583,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         (view.layoutParams as LinearLayout.LayoutParams).weight = 1f
         colors.setColor(view, ColorType.TOOL_BAR_KEY)
         colors.setBackground(view, ColorType.STRIP_BACKGROUND)
+        helium314.keyboard.cafer.ToolbarLook.apply(view, colors) // Keyboard (Cafer)
     }
 
     companion object {

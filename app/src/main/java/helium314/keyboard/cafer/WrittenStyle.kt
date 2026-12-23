@@ -47,6 +47,7 @@ object WrittenStyle {
         if (!on) {
             button.setImageDrawable(icon)
             Settings.getValues().mColors.setColor(button, ColorType.TOOL_BAR_KEY)
+            ToolbarLook.tint(button, Settings.getValues().mColors)
             return
         }
         val density = button.resources.displayMetrics.density
