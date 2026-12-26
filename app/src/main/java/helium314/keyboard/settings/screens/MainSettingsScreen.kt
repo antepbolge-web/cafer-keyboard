@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import helium314.keyboard.cafer.TahoeCard
+import helium314.keyboard.cafer.TahoeDivider
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
@@ -54,65 +56,79 @@ fun MainSettingsScreen(
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
             ) {
-                Preference(
-                    name = stringResource(R.string.language_and_layouts_title),
-                    description = enabledSubtypes.joinToString(", ") { it.displayName() },
-                    onClick = onClickLanguage,
-                    icon = R.drawable.ic_settings_languages
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_preferences),
-                    onClick = onClickPreferences,
-                    icon = R.drawable.ic_settings_preferences
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_appearance),
-                    onClick = onClickAppearance,
-                    icon = R.drawable.ic_settings_appearance
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_toolbar),
-                    onClick = onClickToolbar,
-                    icon = R.drawable.ic_settings_toolbar
-                ) { NextScreenIcon() }
-                if (JniUtils.sHaveGestureLib)
+                TahoeCard { // Keyboard (Cafer)
                     Preference(
-                        name = stringResource(R.string.settings_screen_gesture),
-                        onClick = onClickGestureTyping,
-                        icon = R.drawable.ic_settings_gesture
+                        name = stringResource(R.string.language_and_layouts_title),
+                        description = enabledSubtypes.joinToString(", ") { it.displayName() },
+                        onClick = onClickLanguage,
+                        icon = R.drawable.ic_settings_languages
                     ) { NextScreenIcon() }
-                // we don't even show the menu if data gathering phase ended more than 2 weeks ago
-                if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS)
+                    TahoeDivider()
                     Preference(
-                        name = stringResource(R.string.gesture_data_screen),
-                        onClick = onClickDataGathering,
-                        icon = R.drawable.ic_settings_gesture
+                        name = stringResource(R.string.settings_screen_preferences),
+                        onClick = onClickPreferences,
+                        icon = R.drawable.ic_settings_preferences
                     ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_correction),
-                    onClick = onClickTextCorrection,
-                    icon = R.drawable.ic_settings_correction
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_secondary_layouts),
-                    onClick = onClickLayouts,
-                    icon = R.drawable.ic_settings_layout
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.dictionary_settings_category),
-                    onClick = onClickDictionaries,
-                    icon = R.drawable.ic_dictionary
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_advanced),
-                    onClick = onClickAdvanced,
-                    icon = R.drawable.ic_settings_advanced
-                ) { NextScreenIcon() }
-                Preference(
-                    name = stringResource(R.string.settings_screen_about),
-                    onClick = onClickAbout,
-                    icon = R.drawable.ic_settings_about
-                ) { NextScreenIcon() }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.settings_screen_appearance),
+                        onClick = onClickAppearance,
+                        icon = R.drawable.ic_settings_appearance
+                    ) { NextScreenIcon() }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.settings_screen_toolbar),
+                        onClick = onClickToolbar,
+                        icon = R.drawable.ic_settings_toolbar
+                    ) { NextScreenIcon() }
+                    if (JniUtils.sHaveGestureLib) {
+                        TahoeDivider()
+                        Preference(
+                            name = stringResource(R.string.settings_screen_gesture),
+                            onClick = onClickGestureTyping,
+                            icon = R.drawable.ic_settings_gesture
+                        ) { NextScreenIcon() }
+                    }
+                    // we don't even show the menu if data gathering phase ended more than 2 weeks ago
+                    if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS) {
+                        TahoeDivider()
+                        Preference(
+                            name = stringResource(R.string.gesture_data_screen),
+                            onClick = onClickDataGathering,
+                            icon = R.drawable.ic_settings_gesture
+                        ) { NextScreenIcon() }
+                    }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.settings_screen_correction),
+                        onClick = onClickTextCorrection,
+                        icon = R.drawable.ic_settings_correction
+                    ) { NextScreenIcon() }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.settings_screen_secondary_layouts),
+                        onClick = onClickLayouts,
+                        icon = R.drawable.ic_settings_layout
+                    ) { NextScreenIcon() }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.dictionary_settings_category),
+                        onClick = onClickDictionaries,
+                        icon = R.drawable.ic_dictionary
+                    ) { NextScreenIcon() }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.settings_screen_advanced),
+                        onClick = onClickAdvanced,
+                        icon = R.drawable.ic_settings_advanced
+                    ) { NextScreenIcon() }
+                    TahoeDivider()
+                    Preference(
+                        name = stringResource(R.string.settings_screen_about),
+                        onClick = onClickAbout,
+                        icon = R.drawable.ic_settings_about
+                    ) { NextScreenIcon() }
+                }
             }
         }
     }

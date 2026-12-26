@@ -4,11 +4,15 @@ package helium314.keyboard.cafer
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -27,6 +31,10 @@ class ShortcutEditActivity : Activity() {
         const val MODE_EDIT = "edit"
         const val MODE_BULK = "bulk"
         const val MODE_PROMPT = "prompt"
+        private const val INK = 0xFF1D1D1F.toInt()
+        private const val DIM = 0xFF5F6068.toInt()
+        private const val BLUE = 0xFF0062CC.toInt()
+        private const val GROUND = 0xFFF3F3F7.toInt()
         private const val REQ_CSV = 41
         private const val REQ_BACKUP = 42
         private const val REQ_RESTORE = 43
@@ -38,7 +46,10 @@ class ShortcutEditActivity : Activity() {
         super.onCreate(savedInstanceState)
         val mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_ADD
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(24), dp(20), dp(20)) }
-        setContentView(ScrollView(this).apply { addView(root) })
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        window.decorView.setBackgroundColor(GROUND)
+        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(root) })
         when (mode) {
             MODE_BULK -> buildBulk(root)
             MODE_PROMPT -> buildPrompt(root)
@@ -176,17 +187,26 @@ class ShortcutEditActivity : Activity() {
 
     private fun badInfo(lines: List<Int>) = if (lines.isEmpty()) "" else " (satır: ${lines.take(10).joinToString(", ")}${if (lines.size > 10) "…" else ""})"
 
-    private fun title(t: String) = TextView(this).apply { text = t; setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f); typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 0, dp(12)) }
-    private fun label(t: String) = TextView(this).apply { text = t; setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f); setPadding(0, dp(12), 0, dp(4)) }
+    private fun title(t: String) = TextView(this).apply { text = t; setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f); setTextColor(INK); typeface = Typeface.DEFAULT_BOLD; setPadding(0, 0, 0, dp(12)) }
+    private fun label(t: String) = TextView(this).apply { text = t; setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f); setTextColor(DIM); setPadding(dp(4), dp(12), dp(4), dp(6)) }
     private fun edit(singleLine: Boolean) = EditText(this).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+        setTextColor(INK)
+        background = pill(0xFFFFFFFF.toInt(), 16, 0xFFD5D8E0.toInt())
+        setPadding(dp(16), dp(12), dp(16), dp(12))
         inputType = if (singleLine) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
     }
     private fun button(t: String, onClick: () -> Unit) = Button(this).apply {
         text = t; setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f); isAllCaps = false
+        setTextColor(0xFFFFFFFF.toInt())
+        background = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), pill(BLUE, 26), null)
+        minHeight = dp(52); stateListAnimator = null
         setOnClickListener { onClick() }
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }
+    }
+    private fun pill(color: Int, radius: Int, line: Int? = null) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat(); if (line != null) setStroke(dp(1), line)
     }
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()

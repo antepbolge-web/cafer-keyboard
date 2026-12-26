@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -47,7 +47,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import helium314.keyboard.cafer.TahoeCard
+import helium314.keyboard.cafer.TahoeDivider
+import helium314.keyboard.cafer.TahoeListRow
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.CloseIcon
@@ -73,15 +77,20 @@ fun SearchSettingsScreen(
                     Column(
                         Modifier.verticalScroll(rememberScrollState()).then(Modifier.padding(innerPadding))
                     ) {
-                        settings.forEach {
-                            if (it is Int) {
-                                PreferenceCategory(stringResource(it))
-                            } else {
-                                // this only animates appearing prefs
-                                // a solution would be using a list(visible to key)
-                                AnimatedVisibility(visible = it != null) {
-                                    if (it != null)
-                                        SettingsActivity.settingsContainer[it]?.Preference()
+                        // Keyboard (Cafer): each category is one card
+                        settingGroups(settings).forEach { (category, group) ->
+                            if (category != null) PreferenceCategory(stringResource(category))
+                            if (group.any { it != null }) TahoeCard {
+                                val first = group.indexOfFirst { it != null }
+                                group.forEachIndexed { index, it ->
+                                    // this only animates appearing prefs
+                                    // a solution would be using a list(visible to key)
+                                    AnimatedVisibility(visible = it != null) {
+                                        if (it != null) Column {
+                                            if (index != first) TahoeDivider()
+                                            SettingsActivity.settingsContainer[it]?.Preference()
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -108,6 +117,19 @@ fun SearchSettingsScreen(
         filteredItems = { SettingsActivity.settingsContainer.filter(it) },
         itemContent = { it.Preference() }
     )
+}
+
+/** Keyboard (Cafer): splits the list at its category titles, null title for settings before the first one */
+internal fun settingGroups(settings: List<Any?>): List<Pair<Int?, List<Any?>>> {
+    val groups = mutableListOf<Pair<Int?, MutableList<Any?>>>()
+    settings.forEach {
+        if (it is Int) groups.add(it to mutableListOf())
+        else {
+            if (groups.isEmpty()) groups.add(null to mutableListOf())
+            groups.last().second.add(it)
+        }
+    }
+    return groups
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -184,8 +206,11 @@ fun <T: Any?> SearchScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface
+                        colors = TextFieldDefaults.colors( // Keyboard (Cafer): capsule
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent
                         )
                     )
                 }
@@ -201,8 +226,8 @@ fun <T: Any?> SearchScreen(
                         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)
                     ) { innerPadding ->
                         LazyColumn(contentPadding = innerPadding) {
-                            items(items) {
-                                itemContent(it)
+                            itemsIndexed(items) { index, it ->
+                                TahoeListRow(index == 0, index == items.lastIndex) { itemContent(it) }
                             }
                         }
                     }
@@ -240,6 +265,7 @@ fun ExpandableSearchField(
             }) { CloseIcon(android.R.string.cancel) } },
             singleLine = true,
             colors = colors,
+            shape = MaterialTheme.shapes.extraLarge,
             textStyle = contentTextDirectionStyle,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
         )
